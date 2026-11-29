@@ -1,7 +1,7 @@
 import { obtenerExtension } from '../lib/archivos.js';
 import { leerMensajeDeError } from '../lib/erroresFuncion.js';
 import { obtenerFechaDeHoy } from '../lib/fechas.js';
-import { borrarArchivos, obtenerUrlArchivo, subirArchivo } from './storage.js';
+import { borrarArchivos, obtenerRutaDeUrl, obtenerUrlArchivo, subirArchivo } from './storage.js';
 import { supabase } from './supabase.js';
 
 const MAXIMO_FOTOS = 3;
@@ -9,6 +9,8 @@ const TAMANIO_MAXIMO_FOTO = 5 * 1024 * 1024;
 const TIPOS_DE_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const BUCKET_FOTOS = 'fotos-envases';
 const MENSAJE_ERROR_PUBLICAR = 'No pudimos publicar la donación. Intentá de nuevo en unos minutos.';
+const MENSAJE_ERROR_ELIMINAR = 'No pudimos eliminar la donación. Intentá de nuevo en unos minutos.';
+const CODIGO_SIN_PERMISO = '42501';
 
 /**
  * Valida los datos y las fotos de una donación.
@@ -178,4 +180,37 @@ export async function publicarDonacionEnServidor(userId, datos, fotos) {
     }
 
     return { ok: true, respuesta };
+}
+
+/**
+ * Elimina una donación disponible mediante el RPC `eliminar_donacion` y después borra sus fotos.
+ * @param {string} medicamentoId
+ * @returns {Promise<{ ok: boolean, error?: string, desactualizada?: boolean }>} `desactualizada` indica que la donación ya no está disponible.
+ */
+export async function eliminarDonacionEnServidor(medicamentoId) {
+    const { data: fotos, error: errorEliminar } = await supabase.rpc('eliminar_donacion', {
+        p_medicamento_id: medicamentoId,
+    });
+
+    if (errorEliminar) {
+        console.error(errorEliminar);
+        if (errorEliminar.code === CODIGO_SIN_PERMISO) {
+            return { ok: false, error: 'Tu cuenta no está habilitada para eliminar donaciones.' };
+        }
+        return { ok: false, error: MENSAJE_ERROR_ELIMINAR };
+    }
+
+    if (fotos === null) {
+        return {
+            ok: false,
+            desactualizada: true,
+            error: 'Esta donación ya no se puede eliminar porque dejó de estar disponible.',
+        };
+    }
+
+    // Las fotos se borran recién cuando la donación ya no existe.
+    const rutas = fotos.map((url) => obtenerRutaDeUrl(url, BUCKET_FOTOS));
+    await borrarArchivos(rutas, BUCKET_FOTOS);
+
+    return { ok: true };
 }

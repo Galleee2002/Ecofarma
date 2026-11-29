@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import {
     adjuntarSolicitudesActivas,
+    eliminarDonacionEnServidor,
     listarMisDonaciones,
     publicarDonacionEnServidor,
     validarDonacion,
@@ -15,6 +16,9 @@ export default function useDonaciones() {
     const errorPublicar = ref('');
     const mensajePublicar = ref('');
     const tipoMensajePublicar = ref('exito');
+    const eliminando = ref(false);
+    const errorEliminar = ref('');
+    const mensajeEliminar = ref('');
 
     async function cargarMisDonaciones(userId) {
         cargando.value = true;
@@ -76,6 +80,28 @@ export default function useDonaciones() {
         return true;
     }
 
+    async function eliminarDonacion(userId, donacionId) {
+        errorEliminar.value = '';
+        mensajeEliminar.value = '';
+        eliminando.value = true;
+
+        const resultado = await eliminarDonacionEnServidor(donacionId);
+
+        if (!resultado.ok) {
+            errorEliminar.value = resultado.error;
+            if (resultado.desactualizada) {
+                await cargarMisDonaciones(userId);
+            }
+            eliminando.value = false;
+            return false;
+        }
+
+        donaciones.value = donaciones.value.filter((donacion) => donacion.id !== donacionId);
+        mensajeEliminar.value = 'Donación eliminada.';
+        eliminando.value = false;
+        return true;
+    }
+
     return {
         donaciones,
         cargando,
@@ -88,5 +114,9 @@ export default function useDonaciones() {
         cargarMisDonaciones,
         validarPublicacion,
         publicarDonacion,
+        eliminando,
+        errorEliminar,
+        mensajeEliminar,
+        eliminarDonacion,
     };
 }

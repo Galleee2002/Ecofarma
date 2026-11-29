@@ -41,9 +41,11 @@ const variantes = {
     ghost: 'border-transparent bg-transparent text-primary hover:bg-primary-soft active:bg-primary/20',
     'on-primary': 'border-transparent bg-transparent text-surface hover:bg-surface/10 active:bg-surface/20',
     danger: 'border-transparent bg-danger text-surface shadow-sm hover:brightness-110 hover:shadow-md active:brightness-95',
+    'danger-soft': 'border-transparent bg-danger/10 text-danger hover:bg-danger/20 active:bg-danger/30',
 };
 
 const tamanos = {
+    icon: 'size-10',
     sm: 'min-h-8 px-3 text-sm',
     md: 'min-h-10 px-4 text-base',
     lg: 'min-h-12 px-6 text-lg',

@@ -22,6 +22,21 @@ export function obtenerUrlArchivo(ruta, bucket) {
     return data.publicUrl;
 }
 
+/**
+ * Obtiene la ruta de un archivo dentro de un bucket a partir de su URL pública.
+ * @param {string} url
+ * @param {string} bucket
+ * @returns {string} La ruta, o `""` si la URL no es de ese bucket.
+ */
+export function obtenerRutaDeUrl(url, bucket) {
+    const marca = `/${bucket}/`;
+    const inicio = url.indexOf(marca);
+    if (inicio === -1) {
+        return '';
+    }
+    return url.slice(inicio + marca.length);
+}
+
 // Limpieza de mejor esfuerzo: si el borrado falla, solo se registra para no tapar el error original.
 /**
  * Borra archivos de un bucket. Es de mejor esfuerzo: si falla, solo registra el error en consola.

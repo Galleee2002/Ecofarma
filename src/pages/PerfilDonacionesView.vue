@@ -1,9 +1,10 @@
 <script setup>
-import { onMounted } from 'vue';
-import { ChevronLeft } from '@lucide/vue';
+import { onMounted, ref } from 'vue';
+import { ChevronLeft, Trash2 } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
+import BaseModal from '../components/ui/BaseModal.vue';
 import BaseStatus from '../components/ui/BaseStatus.vue';
 import useAuth from '../composables/useAuth.js';
 import useDonaciones from '../composables/useDonaciones.js';
@@ -11,7 +12,20 @@ import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 
 const { sesion } = useAuth();
-const { donaciones, cargando: cargandoDonaciones, error: errorDonaciones, cargarMisDonaciones } = useDonaciones();
+const {
+    donaciones,
+    cargando: cargandoDonaciones,
+    error: errorDonaciones,
+    eliminando,
+    errorEliminar,
+    mensajeEliminar,
+    cargarMisDonaciones,
+    eliminarDonacion,
+} = useDonaciones();
+
+// La donación elegida se conserva al cerrar para que el texto del modal no cambie durante la animación.
+const donacionAEliminar = ref(null);
+const modalEliminarAbierto = ref(false);
 
 const textosEstadoDonacion = {
     pendiente_revision: 'En revisión',
@@ -52,6 +66,19 @@ function recargarDonaciones() {
     cargarMisDonaciones(sesion.value.user.id);
 }
 
+function pedirEliminacion(donacion) {
+    errorEliminar.value = '';
+    donacionAEliminar.value = donacion;
+    modalEliminarAbierto.value = true;
+}
+
+async function alEliminar() {
+    const ok = await eliminarDonacion(sesion.value.user.id, donacionAEliminar.value.id);
+    if (ok) {
+        modalEliminarAbierto.value = false;
+    }
+}
+
 onMounted(recargarDonaciones);
 </script>
 
@@ -67,6 +94,7 @@ onMounted(recargarDonaciones);
             </header>
 
             <BaseCard variant="surface" padding="md" class="perfil-entrada perfil-entrada-2 rounded-lg shadow-md sm:p-8">
+                <BaseAlert v-if="mensajeEliminar !== ''" class="mb-3" variant="success" :message="mensajeEliminar" />
                 <LoadingContext :loading="cargandoDonaciones" mensaje="Cargando tus donaciones...">
                     <div v-if="errorDonaciones !== ''" class="flex flex-col items-start gap-3">
                         <BaseAlert variant="error" :message="errorDonaciones" />
@@ -83,7 +111,7 @@ onMounted(recargarDonaciones);
                             :key="donacion.id"
                             class="rounded-md border border-line bg-surface p-4 shadow-sm"
                         >
-                            <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="flex min-w-0 items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <h2 class="text-balance break-words text-lg text-primary">{{ donacion.nombre_comercial }}</h2>
                                     <p class="mt-1 text-sm text-muted">
@@ -91,10 +119,20 @@ onMounted(recargarDonaciones);
                                     </p>
                                     <p class="text-sm text-muted">Cantidad: {{ donacion.cantidad_disponible }}</p>
                                     <p class="text-sm text-icon">Vence: {{ formatearFecha(donacion.fecha_vencimiento) }}</p>
+                                    <BaseStatus class="mt-3" :variant="varianteEstadoDonacion(donacion.estado)">
+                                        {{ textoEstadoDonacion(donacion.estado) }}
+                                    </BaseStatus>
                                 </div>
-                                <BaseStatus class="self-start" :variant="varianteEstadoDonacion(donacion.estado)">
-                                    {{ textoEstadoDonacion(donacion.estado) }}
-                                </BaseStatus>
+                                <BaseButton
+                                    v-if="donacion.estado === 'disponible'"
+                                    variant="danger-soft"
+                                    size="icon"
+                                    title="Eliminar"
+                                    :aria-label="`Eliminar la donación de ${donacion.nombre_comercial}`"
+                                    @click="pedirEliminacion(donacion)"
+                                >
+                                    <Trash2 :size="18" aria-hidden="true" />
+                                </BaseButton>
                             </div>
                             <BaseAlert
                                 v-if="donacion.estado === 'rechazado' && donacion.motivo_rechazo"
@@ -113,6 +151,27 @@ onMounted(recargarDonaciones);
                     </TransitionGroup>
                 </LoadingContext>
             </BaseCard>
+
+            <BaseModal
+                v-model:open="modalEliminarAbierto"
+                variant="danger"
+                size="sm"
+                title="Eliminar donación"
+                :description="`Vas a eliminar ${donacionAEliminar?.nombre_comercial ?? 'esta donación'}. También se borran sus solicitudes canceladas y los chats. No se puede deshacer.`"
+                :locked="eliminando"
+                :close-on-backdrop="!eliminando"
+                :close-on-esc="!eliminando"
+            >
+                <BaseAlert v-if="errorEliminar !== ''" variant="error" :message="errorEliminar" />
+                <template #footer>
+                    <BaseButton variant="outline" :disabled="eliminando" @click="modalEliminarAbierto = false">
+                        No, volver
+                    </BaseButton>
+                    <BaseButton variant="danger" :loading="eliminando" @click="alEliminar">
+                        Sí, eliminar
+                    </BaseButton>
+                </template>
+            </BaseModal>
         </div>
     </main>
 </template>
