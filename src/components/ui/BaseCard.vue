@@ -39,18 +39,18 @@ const rellenos = {
     lg: 'p-8',
 };
 
-const variante = computed(function () {
+const variante = computed(() => {
     if (props.variant === 'editorial' || props.variant === 'surface') {
         return props.variant;
     }
     return 'plain';
 });
 
-const claseAspecto = computed(function () {
+const claseAspecto = computed(() => {
     return aspectos[props.aspect] ?? aspectos['16/9'];
 });
 
-const clases = computed(function () {
+const clases = computed(() => {
     if (variante.value === 'editorial') {
         return 'group/card flex w-full min-w-0 flex-col bg-transparent';
     }
@@ -64,7 +64,7 @@ const clases = computed(function () {
     return 'w-full min-w-0 bg-transparent';
 });
 
-const clasesMedia = computed(function () {
+const clasesMedia = computed(() => {
     if (variante.value !== 'editorial') {
         return 'min-w-0 [&_img]:h-auto [&_img]:max-w-full';
     }
@@ -79,35 +79,35 @@ const clasesMedia = computed(function () {
     ].join(' ');
 });
 
-const clasesTexto = computed(function () {
+const clasesTexto = computed(() => {
     if (variante.value === 'editorial') {
         return 'flex flex-col gap-3';
     }
     return 'flex min-w-0 flex-col gap-4';
 });
 
-const clasesEyebrow = computed(function () {
+const clasesEyebrow = computed(() => {
     if (variante.value !== 'editorial') {
         return 'min-w-0';
     }
     return 'font-sans text-xs font-semibold tracking-[0.14em] text-primary uppercase';
 });
 
-const clasesHeader = computed(function () {
+const clasesHeader = computed(() => {
     if (variante.value !== 'editorial') {
         return 'min-w-0';
     }
     return 'font-heading text-xl font-bold text-balance text-foreground';
 });
 
-const clasesContenido = computed(function () {
+const clasesContenido = computed(() => {
     if (variante.value !== 'editorial') {
         return 'min-w-0';
     }
     return 'font-sans text-base text-pretty text-muted';
 });
 
-const clasesFooter = computed(function () {
+const clasesFooter = computed(() => {
     if (variante.value !== 'editorial') {
         return 'min-w-0';
     }

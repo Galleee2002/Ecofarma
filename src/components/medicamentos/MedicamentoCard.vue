@@ -30,15 +30,15 @@ const variantesEstado = {
     rechazado: 'danger',
 };
 
-const etiquetaEstado = computed(function () {
+const etiquetaEstado = computed(() => {
     return textosEstado[props.medicamento.estado] || props.medicamento.estado;
 });
 
-const varianteEstado = computed(function () {
+const varianteEstado = computed(() => {
     return variantesEstado[props.medicamento.estado] || 'info';
 });
 
-const fechaPublicacion = computed(function () {
+const fechaPublicacion = computed(() => {
     if (!props.medicamento.created_at) {
         return '';
     }

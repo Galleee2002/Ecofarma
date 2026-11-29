@@ -42,20 +42,11 @@ function pestañaActiva(pestaña) {
         return route.name === 'recibir' || route.name === 'catalogo' || route.name === 'medicamento-detalle';
     }
     if (pestaña.id === 'perfil') {
-        return route.name === 'perfil';
+        return String(route.name).startsWith('perfil');
     }
     return false;
 }
 
-function clasesPestaña(pestaña) {
-    const activa = pestañaActiva(pestaña);
-    return [
-        'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5',
-        'font-heading text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-icon',
-        'motion-reduce:transition-none',
-        activa ? 'bg-primary-soft text-icon' : 'text-muted',
-    ].join(' ');
-}
 </script>
 
 <template>
@@ -70,7 +61,11 @@ function clasesPestaña(pestaña) {
                 v-for="pestaña in pestañas"
                 :key="pestaña.id"
                 :to="pestaña.destino"
-                :class="clasesPestaña(pestaña)"
+                class="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 font-heading text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-icon motion-reduce:transition-none"
+                :class="{
+                    'bg-primary-soft text-icon': pestañaActiva(pestaña),
+                    'text-muted': !pestañaActiva(pestaña),
+                }"
                 :aria-current="pestañaActiva(pestaña) ? 'page' : undefined"
             >
                 <component :is="pestaña.icono" :size="22" stroke-width="1.75" aria-hidden="true" />

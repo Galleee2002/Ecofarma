@@ -28,11 +28,11 @@ const disparador = ref(null);
 const menu = ref(null);
 const idMenu = props.modo === 'mobile' ? 'menu-usuario-mobile' : 'menu-usuario-desktop';
 
-onMounted(function () {
+onMounted(() => {
     document.addEventListener('pointerdown', cerrarAlHacerClickFuera);
 });
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', cerrarAlHacerClickFuera);
 });
 
@@ -53,7 +53,7 @@ async function alternarMenu() {
 function cerrarMenu(devolverFoco) {
     abierto.value = false;
     if (devolverFoco) {
-        nextTick(function () {
+        nextTick(() => {
             disparador.value?.$el?.focus?.();
             if (disparador.value instanceof HTMLElement) {
                 disparador.value.focus();

@@ -63,38 +63,38 @@ const clasesBase = [
 
 const clasesIconoBase = 'flex size-8 shrink-0 items-center justify-center rounded-sm';
 
-const varianteActual = computed(function () {
+const varianteActual = computed(() => {
     return variantes[props.variant] ?? variantes.info;
 });
 
-const esError = computed(function () {
+const esError = computed(() => {
     return props.variant === 'error';
 });
 
-const clasesIcono = computed(function () {
+const clasesIcono = computed(() => {
     return [clasesIconoBase, varianteActual.value.icono].join(' ');
 });
 
-const rol = computed(function () {
+const rol = computed(() => {
     return varianteActual.value.rol;
 });
 
-const tieneTitulo = computed(function () {
+const tieneTitulo = computed(() => {
     return props.title !== '';
 });
 
-const tieneMensaje = computed(function () {
+const tieneMensaje = computed(() => {
     return props.message !== '';
 });
 
-const clasesMensaje = computed(function () {
+const clasesMensaje = computed(() => {
     if (tieneTitulo.value) {
         return 'font-sans text-sm whitespace-pre-line text-muted';
     }
     return 'font-sans text-sm whitespace-pre-line text-foreground';
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.message !== '') {
         return props.message;
     }

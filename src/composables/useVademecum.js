@@ -1,7 +1,7 @@
 import { ref } from 'vue';
-import { supabase } from '../lib/supabase';
+import { listarMedicamentosHabilitados } from '../services/vademecum.js';
 
-export function useVademecum() {
+export default function useVademecum() {
     const filas = ref([]);
     const cargando = ref(false);
     const error = ref('');
@@ -10,10 +10,7 @@ export function useVademecum() {
         cargando.value = true;
         error.value = '';
 
-        const { data, error: errorConsulta } = await supabase
-            .from('medicamentos_habilitados')
-            .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, presentacion, requiere_receta')
-            .order('principio_activo', { ascending: true });
+        const { data, error: errorConsulta } = await listarMedicamentosHabilitados();
 
         if (errorConsulta) {
             console.error(errorConsulta);

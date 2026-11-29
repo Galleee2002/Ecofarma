@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 const props = defineProps({
     fotos: {
         type: Array,
-        default: function () {
+        default: () => {
             return [];
         },
     },
@@ -18,12 +18,12 @@ const indiceActivo = ref(0);
 const pistaRef = ref(null);
 
 watch(
-    function () {
+    () => {
         return props.fotos;
     },
-    function () {
+    () => {
         indiceActivo.value = 0;
-        nextTick(function () {
+        nextTick(() => {
             if (pistaRef.value) {
                 pistaRef.value.scrollLeft = 0;
             }
@@ -31,11 +31,11 @@ watch(
     },
 );
 
-const hayFotos = computed(function () {
+const hayFotos = computed(() => {
     return props.fotos.length > 0;
 });
 
-const hayVarias = computed(function () {
+const hayVarias = computed(() => {
     return props.fotos.length > 1;
 });
 
@@ -65,7 +65,7 @@ function alScroll() {
 }
 
 function textoFoto(indice) {
-    return 'Foto ' + (indice + 1) + ' de ' + props.fotos.length + (props.nombre ? ' — ' + props.nombre : '');
+    return `Foto ${indice + 1} de ${props.fotos.length}${props.nombre ? ` — ${props.nombre}` : ''}`;
 }
 </script>
 
@@ -77,7 +77,7 @@ function textoFoto(indice) {
                 ref="pistaRef"
                 role="region"
                 :aria-roledescription="hayVarias ? 'carrusel' : undefined"
-                :aria-label="'Fotos del envase' + (nombre ? ' de ' + nombre : '')"
+                :aria-label="`Fotos del envase${nombre ? ` de ${nombre}` : ''}`"
                 class="flex min-w-0 snap-x snap-mandatory overflow-x-auto rounded-lg motion-safe:scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 @scroll.passive="alScroll"
             >

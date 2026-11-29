@@ -1,5 +1,11 @@
-import { supabase } from './supabase';
+import { supabase } from './supabase.js';
 
+/**
+ * Traduce un error de Supabase Auth a un mensaje en español.
+ * @param {{ code?: string, status?: number, message?: string }} errorAuth
+ * @param {string} mensajePorDefecto
+ * @returns {string}
+ */
 export function traducirError(errorAuth, mensajePorDefecto) {
     console.error(errorAuth);
 
@@ -28,6 +34,11 @@ export function traducirError(errorAuth, mensajePorDefecto) {
     return mensajePorDefecto;
 }
 
+/**
+ * Valida los datos del formulario de registro.
+ * @param {{ nombre: string, dni: string, email: string, password: string, aceptaTerminos: boolean, aceptaDeclaracion: boolean }} datos
+ * @returns {string} Mensaje de error, o `""` si los datos son válidos.
+ */
 export function validarRegistro(datos) {
     const camposObligatorios = [
         datos.name,
@@ -61,6 +72,11 @@ export function validarRegistro(datos) {
     return '';
 }
 
+/**
+ * Trae el perfil del usuario.
+ * @param {string} userId
+ * @returns {Promise<{ data: object | null, error: object | null }>}
+ */
 export async function consultarPerfil(userId) {
     return supabase
         .from('profiles')
@@ -69,6 +85,11 @@ export async function consultarPerfil(userId) {
         .single();
 }
 
+/**
+ * Crea la cuenta en Supabase Auth. El perfil lo completa el trigger de la base.
+ * @param {object} datos
+ * @returns {Promise<{ data: object, error: object | null }>}
+ */
 export async function registrarUsuario(datos) {
     return supabase.auth.signUp({
         email: datos.email.trim(),
@@ -87,6 +108,12 @@ export async function registrarUsuario(datos) {
     });
 }
 
+/**
+ * Inicia sesión con email y contraseña.
+ * @param {string} email
+ * @param {string} password
+ * @returns {Promise<{ data: object, error: object | null }>}
+ */
 export async function iniciarSesionUsuario(email, password) {
     return supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -94,10 +121,19 @@ export async function iniciarSesionUsuario(email, password) {
     });
 }
 
+/**
+ * Cierra la sesión actual.
+ * @returns {Promise<{ error: object | null }>}
+ */
 export async function cerrarSesionUsuario() {
     return supabase.auth.signOut();
 }
 
+/**
+ * Escucha los cambios de sesión de Supabase Auth.
+ * @param {Function} callback Recibe `(evento, sesion)`.
+ * @returns {{ data: { subscription: { unsubscribe: Function } } }}
+ */
 export function suscribirAuth(callback) {
     return supabase.auth.onAuthStateChange(callback);
 }

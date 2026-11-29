@@ -138,3 +138,66 @@
         accent-color: var(--color-primary);
     }
 }
+
+@layer components {
+    .h1 {
+        @apply text-primary;
+    }
+
+    .enlace-volver {
+        @apply inline-flex min-h-11 w-fit items-center font-sans font-semibold text-primary transition duration-150 ease-out hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none;
+    }
+
+    .enlace-chat {
+        @apply inline-flex min-h-10 w-fit items-center justify-center rounded-md px-0 font-sans font-semibold text-primary transition duration-150 ease-out hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none;
+    }
+
+    .fila-menu {
+        @apply flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left font-sans text-base transition duration-150 ease-out hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transition-none sm:px-6;
+    }
+
+    .perfil-entrada {
+        animation: perfil-entrar 420ms ease-out both;
+    }
+
+    .perfil-entrada-2 {
+        animation-delay: 70ms;
+    }
+
+    .perfil-lista-enter-active,
+    .perfil-lista-leave-active {
+        transition: opacity 180ms ease-out;
+    }
+
+    .perfil-lista-move {
+        transition: transform 180ms ease-out;
+    }
+
+    .perfil-lista-enter-from,
+    .perfil-lista-leave-to {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .perfil-entrada {
+            animation: none;
+        }
+
+        .perfil-lista-enter-active,
+        .perfil-lista-leave-active,
+        .perfil-lista-move {
+            transition: none;
+        }
+    }
+}
+
+@keyframes perfil-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

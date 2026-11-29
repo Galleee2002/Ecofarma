@@ -10,9 +10,9 @@ export function mensajeDeValidez(campo) {
     }
     if (campo.validity.tooShort) {
         if (campo.type === 'password') {
-            return 'La contraseña debe tener al menos ' + campo.minLength + ' caracteres.';
+            return `La contraseña debe tener al menos ${campo.minLength} caracteres.`;
         }
-        return 'Usá al menos ' + campo.minLength + ' caracteres.';
+        return `Usá al menos ${campo.minLength} caracteres.`;
     }
     if (campo.validity.patternMismatch) {
         return 'El formato no es válido.';

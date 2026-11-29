@@ -41,18 +41,18 @@ const arrastrando = ref(false);
 const contadorArrastre = ref(0);
 const idAutomatico = useId();
 
-const idInput = computed(function () {
+const idInput = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idHint = computed(function () {
-    return idInput.value + '-hint';
+const idHint = computed(() => {
+    return `${idInput.value}-hint`;
 });
 
-const clasesZona = computed(function () {
+const clasesZona = computed(() => {
     const base = [
         'flex min-h-40 w-full flex-col items-center justify-center gap-3',
         'rounded-md border border-dashed bg-surface px-4 py-8 text-center',

@@ -7,8 +7,8 @@ export function coincidePorInicio(campo, texto) {
     const partes = valor.toLowerCase().split(/\s+/).filter(Boolean);
     const terminos = texto.toLowerCase().split(/\s+/).filter(Boolean);
 
-    return terminos.every(function (termino) {
-        return partes.some(function (parte) {
+    return terminos.every((termino) => {
+        return partes.some((parte) => {
             return parte.startsWith(termino);
         });
     });

@@ -49,7 +49,7 @@ const tamanos = {
     lg: 'min-h-12 px-6 text-lg',
 };
 
-const clases = computed(function () {
+const clases = computed(() => {
     const variante = variantes[props.variant] ?? variantes.primary;
     const tamano = tamanos[props.size] ?? tamanos.md;
     const foco = props.variant === 'on-primary'
@@ -58,14 +58,14 @@ const clases = computed(function () {
     return [clasesBase, foco, variante, tamano].join(' ');
 });
 
-const tipoBoton = computed(function () {
+const tipoBoton = computed(() => {
     if (props.type === 'submit' || props.type === 'reset') {
         return props.type;
     }
     return 'button';
 });
 
-const estaDeshabilitado = computed(function () {
+const estaDeshabilitado = computed(() => {
     return props.disabled || props.loading;
 });
 </script>

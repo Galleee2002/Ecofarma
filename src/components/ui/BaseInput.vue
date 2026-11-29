@@ -57,37 +57,37 @@ const idAutomatico = useId();
 const mostrarTexto = ref(false);
 const errorInterno = ref('');
 
-const idInput = computed(function () {
+const idInput = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idError = computed(function () {
-    return idInput.value + '-error';
+const idError = computed(() => {
+    return `${idInput.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idInput.value + '-hint';
+const idHint = computed(() => {
+    return `${idInput.value}-hint`;
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.error !== '') {
         return props.error;
     }
     return errorInterno.value;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
-const esPassword = computed(function () {
+const esPassword = computed(() => {
     return props.type === 'password';
 });
 
-const tipoVisible = computed(function () {
+const tipoVisible = computed(() => {
     if (!esPassword.value) {
         return props.type;
     }
@@ -97,7 +97,7 @@ const tipoVisible = computed(function () {
     return 'password';
 });
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -126,7 +126,7 @@ const tamanos = {
     lg: 'min-h-12 text-lg',
 };
 
-const clases = computed(function () {
+const clases = computed(() => {
     const tamano = tamanos[props.size] ?? tamanos.md;
     const padding = esPassword.value
         ? (props.size === 'lg' ? 'pl-4 pr-10' : 'pl-3 pr-10')
@@ -149,7 +149,7 @@ function alInvalid(evento) {
     if (!campo.validity.customError) {
         let mensaje = mensajeDeValidez(campo);
         if (campo.validity.tooShort && esPassword.value) {
-            mensaje = 'La contraseña debe tener al menos ' + campo.minLength + ' caracteres.';
+            mensaje = `La contraseña debe tener al menos ${campo.minLength} caracteres.`;
         }
         campo.setCustomValidity(mensaje);
     }

@@ -5,7 +5,8 @@ import { ChevronLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import FichaMedicamento from '../components/medicamentos/FichaMedicamento.vue';
-import { useMedicamentos } from '../composables/useMedicamentos';
+import useMedicamentos from '../composables/useMedicamentos.js';
+import LoadingContext from '../components/ui/LoadingContext.vue';
 
 defineOptions({
     name: 'MedicamentoDetalleView',
@@ -14,7 +15,7 @@ defineOptions({
 const route = useRoute();
 const { medicamento, cargando, error, cargarMedicamentoPorId } = useMedicamentos();
 
-const requiereReceta = computed(function () {
+const requiereReceta = computed(() => {
     if (medicamento.value === null) {
         return false;
     }
@@ -30,10 +31,10 @@ function reintentar() {
 }
 
 watch(
-    function () {
+    () => {
         return route.params.id;
     },
-    function (id) {
+    (id) => {
         cargarMedicamentoPorId(id);
     },
     { immediate: true },
@@ -50,23 +51,24 @@ watch(
             Volver al catálogo
         </RouterLink>
 
-        <p v-if="cargando" class="text-muted">Cargando medicamento...</p>
-        <div v-else-if="error !== ''" class="flex flex-col items-start gap-3">
-            <BaseAlert variant="error" :message="error" />
-            <BaseButton variant="outline" @click="reintentar">Reintentar</BaseButton>
-        </div>
+        <LoadingContext :loading="cargando" mensaje="Cargando medicamento...">
+            <div v-if="error !== ''" class="flex flex-col items-start gap-3">
+                <BaseAlert variant="error" :message="error" />
+                <BaseButton variant="outline" @click="reintentar">Reintentar</BaseButton>
+            </div>
 
-        <div v-else-if="medicamento !== null" class="flex flex-col gap-6">
-            <FichaMedicamento class="min-w-0" :medicamento="medicamento" :requiere-receta="requiereReceta" />
-            <RouterLink
-                :to="{ name: 'medicamento-solicitar', params: { id: medicamento.id } }"
-                custom
-                v-slot="{ navigate }"
-            >
-                <BaseButton type="button" variant="primary" size="lg" class="w-full sm:w-auto" @click="navigate">
-                    Solicitar
-                </BaseButton>
-            </RouterLink>
-        </div>
+            <div v-else-if="medicamento !== null" class="flex flex-col gap-6">
+                <FichaMedicamento class="min-w-0" :medicamento="medicamento" :requiere-receta="requiereReceta" />
+                <RouterLink
+                    :to="{ name: 'medicamento-solicitar', params: { id: medicamento.id } }"
+                    custom
+                    v-slot="{ navigate }"
+                >
+                    <BaseButton type="button" variant="primary" size="lg" class="w-full sm:w-auto" @click="navigate">
+                        Solicitar
+                    </BaseButton>
+                </RouterLink>
+            </div>
+        </LoadingContext>
     </main>
 </template>

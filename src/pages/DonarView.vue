@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, inject, onMounted, onBeforeUnmount } from 'vue';
 import { LoaderCircle, X } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
@@ -10,10 +10,11 @@ import BaseFileDrop from '../components/ui/BaseFileDrop.vue';
 import BaseInfoTip from '../components/ui/BaseInfoTip.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseTextarea from '../components/ui/BaseTextarea.vue';
-import { useAuth } from '../composables/useAuth';
-import { useVademecum } from '../composables/useVademecum';
-import { useDonaciones } from '../composables/useDonaciones';
-import { useModalExito } from '../composables/useModalExito';
+import useAuth from '../composables/useAuth.js';
+import useVademecum from '../composables/useVademecum.js';
+import useDonaciones from '../composables/useDonaciones.js';
+import { CLAVE_MODAL_EXITO } from '../constants/symbols.js';
+import BaseH1 from '../components/ui/BaseH1.vue';
 
 defineOptions({
     name: 'DonarView',
@@ -24,7 +25,7 @@ const DURACION_PREPARACION = 700;
 const { sesion, perfil, errorPerfil } = useAuth();
 const { filas: sugerencias, error: errorSugerencias, cargarSugerencias } = useVademecum();
 const { publicando, errorPublicar, mensajePublicar, tipoMensajePublicar, validarPublicacion, publicarDonacion } = useDonaciones();
-const { mostrar: mostrarModalExito } = useModalExito();
+const { mostrar: mostrarModalExito } = inject(CLAVE_MODAL_EXITO);
 
 const datos = ref({
     nombre_comercial: '',
@@ -36,15 +37,14 @@ const datos = ref({
     fecha_vencimiento: '',
     descripcion: '',
 });
-const fotos = ref([]);
-const avisoFotos = ref('');
+const { fotos, avisoFotos, agregarFotos, quitarFoto, limpiarFotos } = useFotosDonacion();
 const paso = ref('formulario');
 
-const cuentaSuspendida = computed(function () {
+const cuentaSuspendida = computed(() => {
     return perfil.value !== null && perfil.value.is_validado === false;
 });
 
-const fechaVencimientoFormateada = computed(function () {
+const fechaVencimientoFormateada = computed(() => {
     if (datos.value.fecha_vencimiento === '') {
         return '';
     }
@@ -82,7 +82,7 @@ function obtenerFechaDeManiana() {
     const anio = maniana.getFullYear();
     const mes = String(maniana.getMonth() + 1).padStart(2, '0');
     const dia = String(maniana.getDate()).padStart(2, '0');
-    return anio + '-' + mes + '-' + dia;
+    return `${anio}-${mes}-${dia}`;
 }
 
 const fechaMinima = obtenerFechaDeManiana();
@@ -125,35 +125,35 @@ const TEXTO_AYUDA_NOMBRE =
 const TEXTO_AYUDA_LOTE =
     'Código alfanumérico de fabricación (lote o batch). Se imprime en la caja o el blíster, generalmente junto a la fecha de vencimiento.';
 
-const filasDelPrincipioActivo = computed(function () {
+const filasDelPrincipioActivo = computed(() => {
     return filtrarPorCampo(sugerencias.value, 'principio_activo', datos.value.principio_activo.trim().toLowerCase());
 });
 
-const filasDeLaConcentracion = computed(function () {
+const filasDeLaConcentracion = computed(() => {
     return filtrarPorCampo(filasDelPrincipioActivo.value, 'concentracion', datos.value.concentracion.trim().toLowerCase());
 });
 
-const filasDeLaForma = computed(function () {
+const filasDeLaForma = computed(() => {
     return filtrarPorCampo(filasDeLaConcentracion.value, 'forma_farmaceutica', datos.value.forma_farmaceutica.trim().toLowerCase());
 });
 
-const principiosActivos = computed(function () {
+const principiosActivos = computed(() => {
     return valoresUnicos(sugerencias.value, 'principio_activo');
 });
 
-const concentraciones = computed(function () {
+const concentraciones = computed(() => {
     return valoresUnicos(filasDelPrincipioActivo.value, 'concentracion');
 });
 
-const formasFarmaceuticas = computed(function () {
+const formasFarmaceuticas = computed(() => {
     return valoresUnicos(filasDeLaConcentracion.value, 'forma_farmaceutica');
 });
 
-const nombresComerciales = computed(function () {
+const nombresComerciales = computed(() => {
     return valoresUnicos(filasDeLaForma.value, 'nombre_comercial');
 });
 
-const sinMatchVademecum = computed(function () {
+const sinMatchVademecum = computed(() => {
     const principio = datos.value.principio_activo.trim();
     const concentracion = datos.value.concentracion.trim();
     const forma = datos.value.forma_farmaceutica.trim();
@@ -164,10 +164,10 @@ const sinMatchVademecum = computed(function () {
 });
 
 watch(
-    function () {
+    () => {
         return datos.value.principio_activo;
     },
-    function () {
+    () => {
         datos.value.concentracion = '';
         datos.value.forma_farmaceutica = '';
         datos.value.nombre_comercial = '';
@@ -175,129 +175,137 @@ watch(
 );
 
 watch(
-    function () {
+    () => {
         return datos.value.concentracion;
     },
-    function () {
+    () => {
         datos.value.forma_farmaceutica = '';
         datos.value.nombre_comercial = '';
     },
 );
 
 watch(
-    function () {
+    () => {
         return datos.value.forma_farmaceutica;
     },
-    function () {
+    () => {
         datos.value.nombre_comercial = '';
     },
 );
 
-function yaEstaCargada(nombre) {
-    for (const foto of fotos.value) {
-        if (foto.archivo.name.toLowerCase() === nombre.toLowerCase()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-function prefiereMenosMovimiento() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 function formatearTamanio(bytes) {
     if (bytes < 1024) {
-        return bytes + ' B';
+        return `${bytes} B`;
     }
     if (bytes < 1024 * 1024) {
         const kb = bytes / 1024;
         if (kb < 10) {
-            return kb.toFixed(1) + ' KB';
+            return `${kb.toFixed(1)} KB`;
         }
-        return Math.round(kb) + ' KB';
+        return `${Math.round(kb)} KB`;
     }
     const mb = bytes / (1024 * 1024);
     if (mb < 10) {
-        return mb.toFixed(1) + ' MB';
+        return `${mb.toFixed(1)} MB`;
     }
-    return Math.round(mb) + ' MB';
+    return `${Math.round(mb)} MB`;
 }
 
-function cancelarPreparacion(foto) {
-    if (foto.frame !== null) {
-        cancelAnimationFrame(foto.frame);
-        foto.frame = null;
+function useFotosDonacion() {
+    const fotos = ref([]);
+    const avisoFotos = ref('');
+
+    function yaEstaCargada(nombre) {
+        for (const foto of fotos.value) {
+            if (foto.archivo.name.toLowerCase() === nombre.toLowerCase()) {
+                return true;
+            }
+        }
+        return false;
     }
-}
 
-function prepararFoto(foto) {
-    if (prefiereMenosMovimiento()) {
-        foto.progreso = 100;
-        foto.lista = true;
-        return;
+    function prefiereMenosMovimiento() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
-    const inicio = performance.now();
+    function cancelarPreparacion(foto) {
+        if (foto.frame !== null) {
+            cancelAnimationFrame(foto.frame);
+            foto.frame = null;
+        }
+    }
 
-    function avanzar(ahora) {
-        const t = Math.min(1, (ahora - inicio) / DURACION_PREPARACION);
-        foto.progreso = Math.round(t * 100);
-        if (t < 1) {
-            foto.frame = requestAnimationFrame(avanzar);
+    function prepararFoto(foto) {
+        if (prefiereMenosMovimiento()) {
+            foto.progreso = 100;
+            foto.lista = true;
             return;
         }
-        foto.progreso = 100;
-        foto.lista = true;
-        foto.frame = null;
-    }
 
-    foto.frame = requestAnimationFrame(avanzar);
-}
+        const inicio = performance.now();
 
-function agregarFotos(archivos) {
-    avisoFotos.value = '';
-    let nombreRepetido = false;
-
-    for (const archivo of archivos) {
-        if (yaEstaCargada(archivo.name)) {
-            nombreRepetido = true;
-            continue;
+        function avanzar(ahora) {
+            const t = Math.min(1, (ahora - inicio) / DURACION_PREPARACION);
+            foto.progreso = Math.round(t * 100);
+            if (t < 1) {
+                foto.frame = requestAnimationFrame(avanzar);
+                return;
+            }
+            foto.progreso = 100;
+            foto.lista = true;
+            foto.frame = null;
         }
-        if (fotos.value.length < MAXIMO_FOTOS) {
-            fotos.value.push({
-                archivo: archivo,
-                url: URL.createObjectURL(archivo),
-                progreso: 0,
-                lista: false,
-                frame: null,
-            });
-            prepararFoto(fotos.value[fotos.value.length - 1]);
-        } else {
-            avisoFotos.value = 'Podés subir hasta 3 fotos. Solo se agregaron las primeras.';
+
+        foto.frame = requestAnimationFrame(avanzar);
+    }
+
+    function agregarFotos(archivos) {
+        avisoFotos.value = '';
+        let nombreRepetido = false;
+
+        for (const archivo of archivos) {
+            if (yaEstaCargada(archivo.name)) {
+                nombreRepetido = true;
+                continue;
+            }
+            if (fotos.value.length < MAXIMO_FOTOS) {
+                fotos.value.push({
+                    archivo: archivo,
+                    url: URL.createObjectURL(archivo),
+                    progreso: 0,
+                    lista: false,
+                    frame: null,
+                });
+                prepararFoto(fotos.value[fotos.value.length - 1]);
+            } else {
+                avisoFotos.value = 'Podés subir hasta 3 fotos. Solo se agregaron las primeras.';
+            }
+        }
+
+        if (nombreRepetido && avisoFotos.value === '') {
+            avisoFotos.value = 'No podés subir dos fotos con el mismo nombre.';
         }
     }
 
-    if (nombreRepetido && avisoFotos.value === '') {
-        avisoFotos.value = 'No podés subir dos fotos con el mismo nombre.';
+    function quitarFoto(indice) {
+        cancelarPreparacion(fotos.value[indice]);
+        URL.revokeObjectURL(fotos.value[indice].url);
+        fotos.value.splice(indice, 1);
+        avisoFotos.value = '';
     }
-}
 
-function quitarFoto(indice) {
-    cancelarPreparacion(fotos.value[indice]);
-    URL.revokeObjectURL(fotos.value[indice].url);
-    fotos.value.splice(indice, 1);
-    avisoFotos.value = '';
-}
-
-function limpiarFotos() {
-    for (const foto of fotos.value) {
-        cancelarPreparacion(foto);
-        URL.revokeObjectURL(foto.url);
+    function limpiarFotos() {
+        for (const foto of fotos.value) {
+            cancelarPreparacion(foto);
+            URL.revokeObjectURL(foto.url);
+        }
+        fotos.value = [];
     }
-    fotos.value = [];
-}
 
+    onBeforeUnmount(limpiarFotos);
+
+    return { fotos, avisoFotos, agregarFotos, quitarFoto, limpiarFotos };
+}
 function mostrarExitoDonacion() {
     if (tipoMensajePublicar.value === 'exito') {
         mostrarModalExito('Medicamento publicado', mensajePublicar.value);
@@ -328,14 +336,13 @@ async function publicar() {
 
 onMounted(cargarSugerencias);
 
-onBeforeUnmount(limpiarFotos);
 </script>
 
 <template>
     <main class="fondo-trama min-h-[calc(100dvh-5.5rem)]">
         <div class="pagina-media">
             <header class="flex flex-col gap-1">
-                <h1 class="text-balance text-primary">Donar un medicamento</h1>
+                <BaseH1 class="text-balance">Donar un medicamento</BaseH1>
                 <p v-if="paso === 'resumen'" class="text-pretty text-muted">
                     Revisá los datos antes de enviar.
                 </p>
@@ -585,7 +592,7 @@ onBeforeUnmount(limpiarFotos);
                                         >
                                             <div
                                                 class="h-full bg-primary transition-[width] duration-150 ease-out motion-reduce:transition-none"
-                                                :style="{ width: foto.progreso + '%' }"
+                                                :style="{ width: `${foto.progreso}%` }"
                                             />
                                         </div>
                                     </div>

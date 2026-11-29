@@ -1,14 +1,13 @@
 import { ref, onUnmounted } from 'vue';
 import {
-    cancelarCanalMensajes,
     insertarMensajeSolicitud,
     listarMensajesSolicitud,
     listarParticipantesSolicitud,
     obtenerSolicitudChat,
     suscribirMensajesSolicitud,
-} from '../lib/mensajes';
+} from '../services/mensajes.js';
 
-export function useMensajes() {
+export default function useMensajes() {
     const mensajes = ref([]);
     const solicitud = ref(null);
     const nombreOtro = ref('');
@@ -16,7 +15,7 @@ export function useMensajes() {
     const enviando = ref(false);
     const error = ref('');
     const errorEnvio = ref('');
-    let canal = null;
+    let cancelarSuscripcion = () => {};
 
     function agregarMensaje(mensaje) {
         for (const item of mensajes.value) {
@@ -28,13 +27,13 @@ export function useMensajes() {
     }
 
     function dejarDeEscuchar() {
-        cancelarCanalMensajes(canal);
-        canal = null;
+        cancelarSuscripcion();
+        cancelarSuscripcion = () => {};
     }
 
     function escucharMensajes(solicitudId) {
         dejarDeEscuchar();
-        canal = suscribirMensajesSolicitud(solicitudId, agregarMensaje);
+        cancelarSuscripcion = suscribirMensajesSolicitud(solicitudId, agregarMensaje);
     }
 
     async function cargarChat(solicitudId, userId) {
@@ -114,7 +113,7 @@ export function useMensajes() {
         return true;
     }
 
-    onUnmounted(function () {
+    onUnmounted(() => {
         dejarDeEscuchar();
     });
 

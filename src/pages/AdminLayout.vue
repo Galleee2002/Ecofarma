@@ -24,7 +24,7 @@ function alCambiarViewport(evento) {
     }
 }
 
-onMounted(function () {
+onMounted(() => {
     consultaEscritorio = window.matchMedia('(min-width: 768px)');
     if (consultaEscritorio.matches) {
         colapsado.value = false;
@@ -32,7 +32,7 @@ onMounted(function () {
     consultaEscritorio.addEventListener('change', alCambiarViewport);
 });
 
-onUnmounted(function () {
+onUnmounted(() => {
     if (consultaEscritorio === null) {
         return;
     }
@@ -40,10 +40,10 @@ onUnmounted(function () {
 });
 
 watch(
-    function () {
+    () => {
         return route.name;
     },
-    function () {
+    () => {
         if (esEscritorio()) {
             return;
         }
@@ -63,57 +63,29 @@ function esActiva(nombre) {
     return route.name === nombre;
 }
 
-function claseAside() {
-    const clases = [
-        'relative flex shrink-0 flex-col gap-3 overflow-visible border-r border-line bg-background px-2 py-4',
-        'transition-[width] duration-200 ease-out motion-reduce:transition-none',
-    ];
-
-    if (colapsado.value) {
-        clases.push('sticky top-0 z-20 w-[4.25rem] self-stretch');
-        return clases.join(' ');
-    }
-
-    clases.push(
-        'w-56 max-md:fixed max-md:top-[5.5rem] max-md:bottom-0 max-md:left-0 max-md:z-30 max-md:shadow-md md:sticky md:top-0 md:z-20 md:self-stretch',
-    );
-    return clases.join(' ');
-}
-
-function claseEnlace(nombre) {
-    const clases = [
-        'flex min-h-11 items-center rounded-md transition duration-150 ease-out',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'motion-reduce:transition-none',
-    ];
-
-    if (colapsado.value) {
-        clases.push('justify-center px-0');
-    } else {
-        clases.push('justify-start gap-3 px-3');
-    }
-
-    if (esActiva(nombre)) {
-        clases.push(
-            'bg-primary-soft font-semibold text-primary',
-        );
-    } else {
-        clases.push('text-foreground hover:bg-primary-soft/70');
-    }
-
-    return clases.join(' ');
-}
 </script>
 
 <template>
     <div class="flex min-h-[calc(100dvh-5.5rem)]">
-        <aside :class="claseAside()" aria-label="Administración">
+        <aside
+            class="relative flex shrink-0 flex-col gap-3 overflow-visible border-r border-line bg-background px-2 py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none"
+            :class="
+                colapsado
+                    ? 'sticky top-0 z-20 w-[4.25rem] self-stretch'
+                    : 'w-56 max-md:fixed max-md:top-[5.5rem] max-md:bottom-0 max-md:left-0 max-md:z-30 max-md:shadow-md md:sticky md:top-0 md:z-20 md:self-stretch'
+            "
+            aria-label="Administración"
+        >
             <nav id="admin-secciones" class="mt-10 flex flex-col gap-1" aria-label="Secciones de administración">
                 <RouterLink
                     v-for="seccion in secciones"
                     :key="seccion.nombre"
                     :to="{ name: seccion.nombre }"
-                    :class="claseEnlace(seccion.nombre)"
+                    class="flex min-h-11 items-center rounded-md transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+                    :class="[
+                        colapsado ? 'justify-center px-0' : 'justify-start gap-3 px-3',
+                        esActiva(seccion.nombre) ? 'bg-primary-soft font-semibold text-primary' : 'text-foreground hover:bg-primary-soft/70',
+                    ]"
                     :title="colapsado ? seccion.etiqueta : undefined"
                     :aria-current="esActiva(seccion.nombre) ? 'page' : undefined"
                 >

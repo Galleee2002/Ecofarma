@@ -77,7 +77,7 @@ function bloquearScroll() {
     const barra = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
     if (barra > 0) {
-        document.body.style.paddingRight = barra + 'px';
+        document.body.style.paddingRight = `${barra}px`;
     }
     scrollBloqueado = true;
 }
@@ -105,7 +105,7 @@ function iniciarAnimacionIcono() {
         return;
     }
     animarIcono.value = false;
-    temporizadorIcono = setTimeout(function () {
+    temporizadorIcono = setTimeout(() => {
         animarIcono.value = true;
         temporizadorIcono = null;
     }, 40);
@@ -191,7 +191,7 @@ function iniciarCierre() {
     visible.value = false;
 
     const espera = prefiereMenosMovimiento() ? 0 : DURACION_SALIDA;
-    temporizadorSalida = setTimeout(function () {
+    temporizadorSalida = setTimeout(() => {
         finalizarCierre();
     }, espera);
 }
@@ -227,17 +227,17 @@ function alCerrarNativo() {
     finalizarCierre();
 }
 
-onMounted(function () {
+onMounted(() => {
     if (props.open) {
         abrir();
     }
 });
 
 watch(
-    function () {
+    () => {
         return props.open;
     },
-    function (abierto) {
+    (abierto) => {
         if (abierto) {
             abrir();
             return;
@@ -246,7 +246,7 @@ watch(
     },
 );
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     limpiarTemporizadorIcono();
     if (temporizadorSalida !== null) {
         clearTimeout(temporizadorSalida);

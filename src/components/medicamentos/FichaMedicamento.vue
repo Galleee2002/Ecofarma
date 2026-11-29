@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { Barcode, Calendar, FileText, Package, Pill } from '@lucide/vue';
-import BaseBadge from '../ui/BaseBadge.vue';
+import BaseStatus from '../ui/BaseStatus.vue';
 import GaleriaEnvase from './GaleriaEnvase.vue';
+import BaseH1 from '../ui/BaseH1.vue';
 
 const props = defineProps({
     medicamento: {
@@ -15,24 +16,24 @@ const props = defineProps({
     },
 });
 
-const fotos = computed(function () {
+const fotos = computed(() => {
     if (!Array.isArray(props.medicamento.fotos_envase)) {
         return [];
     }
     return props.medicamento.fotos_envase;
 });
 
-const formaFarmaceutica = computed(function () {
+const formaFarmaceutica = computed(() => {
     return props.medicamento.forma_farmaceutica || 'No informada';
 });
 
-const lote = computed(function () {
+const lote = computed(() => {
     return props.medicamento.lote || 'No informado';
 });
 
 function formatearFecha(fecha) {
     const partes = fecha.split('-');
-    return partes[2] + '/' + partes[1] + '/' + partes[0];
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 </script>
 
@@ -40,10 +41,10 @@ function formatearFecha(fecha) {
     <article class="flex min-w-0 flex-col gap-6">
         <header class="flex flex-col gap-2">
             <div class="flex flex-wrap items-start gap-2 sm:justify-between">
-                <h1 class="text-balance font-heading text-primary">{{ medicamento.nombre_comercial }}</h1>
-                <BaseBadge class="self-start" size="sm" :variant="requiereReceta ? 'warning' : 'success'">
+                <BaseH1 class="text-balance font-heading">{{ medicamento.nombre_comercial }}</BaseH1>
+                <BaseStatus class="self-start" :variant="requiereReceta ? 'warning' : 'success'">
                     {{ requiereReceta ? 'Con receta' : 'Sin receta' }}
-                </BaseBadge>
+                </BaseStatus>
             </div>
             <p class="text-pretty text-muted">{{ medicamento.principio_activo }} {{ medicamento.concentracion }}</p>
         </header>

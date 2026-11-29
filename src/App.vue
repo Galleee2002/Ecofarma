@@ -1,13 +1,17 @@
 <script setup>
-import { useAuth } from './composables/useAuth';
-import { useModalExito } from './composables/useModalExito';
+import { provide } from 'vue';
+import useAuth from './composables/useAuth.js';
+import useModalExito from './composables/useModalExito.js';
 import AppNavbar from './components/layout/AppNavbar.vue';
 import BaseFieldError from './components/ui/BaseFieldError.vue';
 import ModalExito from './components/ui/ModalExito.vue';
 import ToastViewport from './components/ui/ToastViewport.vue';
+import { CLAVE_MODAL_EXITO } from './constants/symbols.js';
 
 const { errorPerfil, error } = useAuth();
-const { abierto: modalExitoAbierto, titulo: tituloExito, detalle: detalleExito } = useModalExito();
+const { abierto: modalExitoAbierto, titulo: tituloExito, detalle: detalleExito, mostrar } = useModalExito();
+
+provide(CLAVE_MODAL_EXITO, { mostrar });
 
 const vistasConBorrador = ['RegistroView', 'DonarView', 'MedicamentoDetalleView'];
 </script>

@@ -1,8 +1,8 @@
 import { ref, computed } from 'vue';
-import { coincidePorInicio } from '../lib/filtroTexto';
-import { listarMedicamentosDisponibles, obtenerMedicamentoDisponiblePorId } from '../lib/medicamentos';
+import { coincidePorInicio } from '../lib/filtroTexto.js';
+import { listarMedicamentosDisponibles, obtenerMedicamentoDisponiblePorId } from '../services/medicamentos.js';
 
-export function useMedicamentos() {
+export default function useMedicamentos() {
     const medicamentos = ref([]);
     const medicamento = ref(null);
     const cargando = ref(false);
@@ -11,9 +11,9 @@ export function useMedicamentos() {
     const filtroReceta = ref('todos');
     const orden = ref('recientes');
 
-    const medicamentosFiltrados = computed(function () {
+    const medicamentosFiltrados = computed(() => {
         const texto = busqueda.value.trim().toLowerCase();
-        const filtrados = medicamentos.value.filter(function (item) {
+        const filtrados = medicamentos.value.filter((item) => {
             const requiereReceta = item.medicamentos_habilitados?.requiere_receta === true;
             const coincideBusqueda =
                 texto === '' ||
@@ -26,7 +26,7 @@ export function useMedicamentos() {
             return coincideBusqueda && coincideFiltro;
         });
 
-        filtrados.sort(function (a, b) {
+        filtrados.sort((a, b) => {
             if (orden.value === 'recientes') {
                 return new Date(b.created_at) - new Date(a.created_at);
             }

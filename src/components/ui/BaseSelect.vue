@@ -22,7 +22,7 @@ const props = defineProps({
     },
     options: {
         type: Array,
-        default: function () {
+        default: () => {
             return [];
         },
     },
@@ -62,38 +62,38 @@ const idAutomatico = useId();
 const errorInterno = ref('');
 
 const valor = computed({
-    get: function () {
+    get: () => {
         return props.modelValue;
     },
-    set: function (valorNuevo) {
+    set: (valorNuevo) => {
         errorInterno.value = '';
         emit('update:modelValue', valorNuevo);
     },
 });
 
-const idSelect = computed(function () {
+const idSelect = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idError = computed(function () {
-    return idSelect.value + '-error';
+const idError = computed(() => {
+    return `${idSelect.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idSelect.value + '-hint';
+const idHint = computed(() => {
+    return `${idSelect.value}-hint`;
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.error !== '') {
         return props.error;
     }
     return errorInterno.value;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
@@ -111,7 +111,7 @@ function alCambiar(evento) {
     errorInterno.value = '';
 }
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -125,7 +125,7 @@ const descripcion = computed(function () {
     return ids.join(' ');
 });
 
-const sinValor = computed(function () {
+const sinValor = computed(() => {
     return props.modelValue === '' && props.placeholder !== '';
 });
 
@@ -150,11 +150,11 @@ const tamanosIcono = {
     lg: 18,
 };
 
-const tamanoIcono = computed(function () {
+const tamanoIcono = computed(() => {
     return tamanosIcono[props.size] ?? tamanosIcono.md;
 });
 
-const clases = computed(function () {
+const clases = computed(() => {
     const tamano = tamanos[props.size] ?? tamanos.md;
     const estado = tieneError.value
         ? 'border-danger hover:border-danger focus-visible:ring-danger'
@@ -188,7 +188,7 @@ const clases = computed(function () {
                 </option>
                 <option
                     v-for="(opcion, indice) in options"
-                    :key="indice + '-' + String(opcion.value)"
+                    :key="`${indice}-${String(opcion.value)}`"
                     :value="opcion.value"
                     :disabled="opcion.disabled"
                 >

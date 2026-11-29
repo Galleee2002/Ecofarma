@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import { coincidePorInicio } from '../../lib/filtroTexto';
+import { coincidePorInicio } from '../../lib/filtroTexto.js';
 import { mensajeDeValidez } from '../../lib/mensajesValidacion.js';
 import BaseFieldError from './BaseFieldError.vue';
 
@@ -47,7 +47,7 @@ const props = defineProps({
     },
     options: {
         type: Array,
-        default: function () {
+        default: () => {
             return [];
         },
     },
@@ -65,37 +65,37 @@ const indiceActivo = ref(-1);
 const errorInterno = ref('');
 const idAutomatico = useId();
 
-const idInput = computed(function () {
+const idInput = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idLista = computed(function () {
-    return idInput.value + '-lista';
+const idLista = computed(() => {
+    return `${idInput.value}-lista`;
 });
 
-const idError = computed(function () {
-    return idInput.value + '-error';
+const idError = computed(() => {
+    return `${idInput.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idInput.value + '-hint';
+const idHint = computed(() => {
+    return `${idInput.value}-hint`;
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.error !== '') {
         return props.error;
     }
     return errorInterno.value;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
-const coincidencias = computed(function () {
+const coincidencias = computed(() => {
     const texto = String(props.modelValue).trim().toLowerCase();
     const filtradas = [];
 
@@ -108,25 +108,25 @@ const coincidencias = computed(function () {
         }
     }
 
-    filtradas.sort(function (a, b) {
+    filtradas.sort((a, b) => {
         return a.localeCompare(b, 'es');
     });
 
     return filtradas;
 });
 
-const listaVisible = computed(function () {
+const listaVisible = computed(() => {
     return abierto.value && coincidencias.value.length > 0;
 });
 
-const opcionActivaId = computed(function () {
+const opcionActivaId = computed(() => {
     if (!listaVisible.value || indiceActivo.value < 0) {
         return undefined;
     }
-    return idLista.value + '-' + indiceActivo.value;
+    return `${idLista.value}-${indiceActivo.value}`;
 });
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -155,7 +155,7 @@ const tamanos = {
     lg: 'min-h-12 px-4 text-lg',
 };
 
-const clases = computed(function () {
+const clases = computed(() => {
     const tamano = tamanos[props.size] ?? tamanos.md;
     const estado = tieneError.value
         ? 'border-danger hover:border-danger focus:border-danger focus-visible:ring-danger'
@@ -166,9 +166,9 @@ const clases = computed(function () {
 function clasesOpcion(indice) {
     const base = 'w-full cursor-pointer px-3 py-2 text-left font-sans text-sm text-foreground';
     if (indice === indiceActivo.value) {
-        return base + ' bg-primary-soft';
+        return `${base} bg-primary-soft`;
     }
-    return base + ' hover:bg-muted/10';
+    return `${base} hover:bg-muted/10`;
 }
 
 function cerrar() {
@@ -260,17 +260,17 @@ function alClicDocumento(evento) {
     }
 }
 
-watch(coincidencias, function (lista) {
+watch(coincidencias, (lista) => {
     if (indiceActivo.value >= lista.length) {
         indiceActivo.value = -1;
     }
 });
 
-onMounted(function () {
+onMounted(() => {
     document.addEventListener('mousedown', alClicDocumento);
 });
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     document.removeEventListener('mousedown', alClicDocumento);
 });
 </script>
@@ -311,7 +311,7 @@ onBeforeUnmount(function () {
             >
                 <li
                     v-for="(opcion, indice) in coincidencias"
-                    :id="idLista + '-' + indice"
+                    :id="`${idLista}-${indice}`"
                     :key="opcion"
                     role="option"
                     :aria-selected="indice === indiceActivo"

@@ -1,7 +1,8 @@
-import { obtenerExtension } from './archivos';
-import { leerMensajeDeError } from './erroresFuncion';
-import { obtenerFechaDeHoy } from './fechas';
-import { supabase } from './supabase';
+import { obtenerExtension } from '../lib/archivos.js';
+import { leerMensajeDeError } from '../lib/erroresFuncion.js';
+import { obtenerFechaDeHoy } from '../lib/fechas.js';
+import { borrarArchivos, obtenerUrlArchivo, subirArchivo } from './storage.js';
+import { supabase } from './supabase.js';
 
 const MAXIMO_FOTOS = 3;
 const TAMANIO_MAXIMO_FOTO = 5 * 1024 * 1024;
@@ -9,6 +10,12 @@ const TIPOS_DE_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const BUCKET_FOTOS = 'fotos-envases';
 const MENSAJE_ERROR_PUBLICAR = 'No pudimos publicar la donación. Intentá de nuevo en unos minutos.';
 
+/**
+ * Valida los datos y las fotos de una donación.
+ * @param {object} datos
+ * @param {File[]} fotos
+ * @returns {string} Mensaje de error, o `""` si es válida.
+ */
 export function validarDonacion(datos, fotos) {
     const camposObligatorios = [
         datos.nombre_comercial,
@@ -60,17 +67,11 @@ export function validarDonacion(datos, fotos) {
     return '';
 }
 
-async function borrarFotos(rutas) {
-    if (rutas.length === 0) {
-        return;
-    }
-
-    const { error: errorBorrar } = await supabase.storage.from(BUCKET_FOTOS).remove(rutas);
-    if (errorBorrar) {
-        console.error(errorBorrar);
-    }
-}
-
+/**
+ * Agrega a cada donación la solicitud activa, si existe. Si falla la consulta, devuelve las filas sin cambios.
+ * @param {object[]} filas
+ * @returns {Promise<object[]>}
+ */
 export async function adjuntarSolicitudesActivas(filas) {
     for (const donacion of filas) {
         donacion.solicitud_id = null;
@@ -107,6 +108,11 @@ export async function adjuntarSolicitudesActivas(filas) {
     }
 }
 
+/**
+ * Lista las donaciones del usuario con su solicitud activa.
+ * @param {string} userId
+ * @returns {Promise<{ data: object[] | null, error: object | null }>}
+ */
 export async function listarMisDonaciones(userId) {
     return supabase
         .from('medicamentos')
@@ -115,6 +121,13 @@ export async function listarMisDonaciones(userId) {
         .order('created_at', { ascending: false });
 }
 
+/**
+ * Sube las fotos y publica la donación mediante la función `publicar-medicamento`. Si falla, borra las fotos subidas.
+ * @param {string} userId
+ * @param {object} datos
+ * @param {File[]} fotos
+ * @returns {Promise<{ ok: boolean, respuesta?: object, error?: string }>}
+ */
 export async function publicarDonacionEnServidor(userId, datos, fotos) {
     const errorValidacion = validarDonacion(datos, fotos);
     if (errorValidacion !== '') {
@@ -126,21 +139,20 @@ export async function publicarDonacionEnServidor(userId, datos, fotos) {
     const nombres = [];
 
     for (const foto of fotos) {
-        const ruta = userId + '/' + crypto.randomUUID() + '.' + obtenerExtension(foto);
+        const ruta = `${userId}/${crypto.randomUUID()}.${obtenerExtension(foto)}`;
 
-        const { error: errorSubida } = await supabase.storage.from(BUCKET_FOTOS).upload(ruta, foto);
+        const { error: errorSubida } = await subirArchivo(ruta, foto, BUCKET_FOTOS);
         if (errorSubida) {
             console.error(errorSubida);
-            await borrarFotos(rutas);
+            await borrarArchivos(rutas, BUCKET_FOTOS);
             return {
                 ok: false,
                 error: 'No pudimos subir las fotos del envase. Intentá de nuevo en unos minutos.',
             };
         }
 
-        const { data: datosUrl } = supabase.storage.from(BUCKET_FOTOS).getPublicUrl(ruta);
         rutas.push(ruta);
-        urls.push(datosUrl.publicUrl);
+        urls.push(obtenerUrlArchivo(ruta, BUCKET_FOTOS));
         nombres.push(foto.name);
     }
 
@@ -161,7 +173,7 @@ export async function publicarDonacionEnServidor(userId, datos, fotos) {
 
     if (errorFuncion) {
         const mensaje = await leerMensajeDeError(errorFuncion, MENSAJE_ERROR_PUBLICAR);
-        await borrarFotos(rutas);
+        await borrarArchivos(rutas, BUCKET_FOTOS);
         return { ok: false, error: mensaje };
     }
 

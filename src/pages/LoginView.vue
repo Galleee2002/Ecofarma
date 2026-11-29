@@ -5,7 +5,8 @@ import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
-import { useAuth } from '../composables/useAuth';
+import useAuth from '../composables/useAuth.js';
+import BaseH1 from '../components/ui/BaseH1.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -46,7 +47,7 @@ function useLoginForm(route, router, iniciarSesion, mostrarAviso) {
             <RouterLink :to="{ name: 'catalogo' }" class="w-fit text-primary">Volver al catálogo</RouterLink>
             <BaseCard variant="surface" padding="lg" class="w-full rounded-md shadow-md">
                 <div class="flex flex-col gap-4">
-                    <h1 class="text-primary">Iniciá sesión</h1>
+                    <BaseH1>Iniciá sesión</BaseH1>
                     <p class="text-muted">Accedé a tu cuenta para donar o solicitar medicamentos.</p>
 
                     <form class="flex flex-col gap-4" @submit.prevent="ingresar">

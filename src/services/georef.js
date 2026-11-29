@@ -3,14 +3,18 @@ const BASE = 'https://apis.datos.gob.ar/georef/api';
 async function pedirJson(url) {
     const respuesta = await fetch(url);
     if (!respuesta.ok) {
-        throw new Error('Georef respondió ' + respuesta.status);
+        throw new Error(`Georef respondió ${respuesta.status}`);
     }
     return respuesta.json();
 }
 
+/**
+ * Lista las provincias argentinas desde Georef.
+ * @returns {Promise<{ value: string, label: string }[]>}
+ */
 export async function listarProvincias() {
     try {
-        const datos = await pedirJson(BASE + '/provincias?campos=nombre&max=30');
+        const datos = await pedirJson(`${BASE}/provincias?campos=nombre&max=30`);
         const lista = Array.isArray(datos.provincias) ? datos.provincias : [];
         const opciones = [];
 
@@ -25,7 +29,7 @@ export async function listarProvincias() {
             });
         }
 
-        opciones.sort(function (a, b) {
+        opciones.sort((a, b) => {
             return a.label.localeCompare(b.label, 'es');
         });
 
@@ -49,13 +53,18 @@ function nombresDeLocalidades(lista) {
         }
     }
 
-    nombres.sort(function (a, b) {
+    nombres.sort((a, b) => {
         return a.localeCompare(b, 'es');
     });
 
     return nombres;
 }
 
+/**
+ * Lista las localidades de una provincia.
+ * @param {string} provincia
+ * @returns {Promise<string[]>}
+ */
 export async function listarLocalidadesPorProvincia(provincia) {
     const nombreProvincia = String(provincia || '').trim();
 
@@ -69,7 +78,7 @@ export async function listarLocalidadesPorProvincia(provincia) {
             max: '5000',
             campos: 'nombre',
         });
-        const datos = await pedirJson(BASE + '/localidades?' + params.toString());
+        const datos = await pedirJson(`${BASE}/localidades?${params.toString()}`);
         const lista = Array.isArray(datos.localidades) ? datos.localidades : [];
         return nombresDeLocalidades(lista);
     } catch (error) {
@@ -78,6 +87,12 @@ export async function listarLocalidadesPorProvincia(provincia) {
     }
 }
 
+/**
+ * Busca localidades de una provincia que contengan el texto.
+ * @param {string} provincia
+ * @param {string} texto
+ * @returns {Promise<string[]>}
+ */
 export async function buscarLocalidades(provincia, texto) {
     const nombreProvincia = String(provincia || '').trim();
     const nombreLocalidad = String(texto || '').trim();
@@ -93,7 +108,7 @@ export async function buscarLocalidades(provincia, texto) {
             max: '15',
             campos: 'nombre',
         });
-        const datos = await pedirJson(BASE + '/localidades?' + params.toString());
+        const datos = await pedirJson(`${BASE}/localidades?${params.toString()}`);
         const lista = Array.isArray(datos.localidades) ? datos.localidades : [];
         return nombresDeLocalidades(lista);
     } catch (error) {
@@ -102,6 +117,12 @@ export async function buscarLocalidades(provincia, texto) {
     }
 }
 
+/**
+ * Comprueba que la localidad exista en la provincia indicada.
+ * @param {string} provincia
+ * @param {string} localidad
+ * @returns {Promise<boolean>}
+ */
 export async function validarLocalidad(provincia, localidad) {
     const nombreProvincia = String(provincia || '').trim();
     const nombreLocalidad = String(localidad || '').trim();
@@ -118,7 +139,7 @@ export async function validarLocalidad(provincia, localidad) {
             max: '5',
             campos: 'nombre',
         });
-        const datos = await pedirJson(BASE + '/localidades?' + params.toString());
+        const datos = await pedirJson(`${BASE}/localidades?${params.toString()}`);
         const lista = Array.isArray(datos.localidades) ? datos.localidades : [];
 
         for (const item of lista) {

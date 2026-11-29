@@ -42,10 +42,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const marcado = computed({
-    get: function () {
+    get: () => {
         return props.modelValue;
     },
-    set: function (valor) {
+    set: (valor) => {
         emit('update:modelValue', valor);
     },
 });
@@ -67,33 +67,33 @@ function alInvalid(evento) {
     errorInterno.value = campo.validationMessage || mensajeDeValidez(campo);
 }
 
-const idInput = computed(function () {
+const idInput = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idError = computed(function () {
-    return idInput.value + '-error';
+const idError = computed(() => {
+    return `${idInput.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idInput.value + '-hint';
+const idHint = computed(() => {
+    return `${idInput.value}-hint`;
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.error !== '') {
         return props.error;
     }
     return errorInterno.value;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -107,7 +107,7 @@ const descripcion = computed(function () {
     return ids.join(' ');
 });
 
-const clasesInput = computed(function () {
+const clasesInput = computed(() => {
     const estado = tieneError.value
         ? 'border-danger hover:border-danger focus-visible:ring-danger'
         : 'border-line hover:border-primary focus-visible:ring-primary';

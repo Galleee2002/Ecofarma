@@ -1,5 +1,10 @@
-import { supabase } from './supabase';
+import { supabase } from './supabase.js';
 
+/**
+ * Valida los datos del perfil antes de guardarlos.
+ * @param {object} datos
+ * @returns {{ ok: true } | { ok: false, error: string }}
+ */
 export function validarDatosPerfil(datos) {
     const nombre = datos.name.trim();
     const email = datos.email.trim();
@@ -31,6 +36,12 @@ export function validarDatosPerfil(datos) {
     };
 }
 
+/**
+ * Actualiza los datos del perfil del usuario.
+ * @param {string} userId
+ * @param {object} datos
+ * @returns {Promise<{ data: object | null, error: object | null }>}
+ */
 export async function actualizarPerfil(userId, datos) {
     return supabase
         .from('profiles')
@@ -47,6 +58,11 @@ export async function actualizarPerfil(userId, datos) {
         .single();
 }
 
+/**
+ * Cambia el email de la cuenta en Supabase Auth.
+ * @param {string} email
+ * @returns {Promise<{ data: object, error: object | null }>}
+ */
 export async function actualizarEmailUsuario(email) {
     return supabase.auth.updateUser({
         email: email,

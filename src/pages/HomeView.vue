@@ -6,15 +6,16 @@ import LugaresAdheridos from '../components/layout/LugaresAdheridos.vue';
 import MedicamentoCard from '../components/medicamentos/MedicamentoCard.vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
-import { useMedicamentos } from '../composables/useMedicamentos';
-import { crearDestinoBusqueda } from '../lib/busquedaCatalogo';
+import useMedicamentos from '../composables/useMedicamentos.js';
+import { crearDestinoBusqueda } from '../lib/busquedaCatalogo.js';
+import LoadingContext from '../components/ui/LoadingContext.vue';
 
 const router = useRouter();
 const terminoBusqueda = ref('');
 
 const { cargando, error, medicamentosFiltrados, cargarMedicamentos } = useMedicamentos();
 
-const ultimosMedicamentos = computed(function () {
+const ultimosMedicamentos = computed(() => {
     return medicamentosFiltrados.value.slice(0, 2);
 });
 
@@ -41,21 +42,22 @@ onMounted(cargarMedicamentos);
                 </RouterLink>
             </div>
 
-            <p v-if="cargando" class="text-muted">Cargando medicamentos...</p>
-            <div v-else-if="error !== ''" class="flex flex-col items-start gap-3">
-                <BaseAlert variant="error" :message="error" />
-                <BaseButton variant="outline" @click="cargarMedicamentos">Reintentar</BaseButton>
-            </div>
-            <BaseAlert
-                v-else-if="ultimosMedicamentos.length === 0"
-                variant="info"
-                message="No hay medicamentos para mostrar."
-            />
-            <ul v-else class="flex list-none flex-col gap-3 md:grid md:grid-cols-2">
-                <li v-for="medicamento in ultimosMedicamentos" :key="medicamento.id">
-                    <MedicamentoCard :medicamento="medicamento" />
-                </li>
-            </ul>
+            <LoadingContext :loading="cargando" mensaje="Cargando medicamentos...">
+                <div v-if="error !== ''" class="flex flex-col items-start gap-3">
+                    <BaseAlert variant="error" :message="error" />
+                    <BaseButton variant="outline" @click="cargarMedicamentos">Reintentar</BaseButton>
+                </div>
+                <BaseAlert
+                    v-else-if="ultimosMedicamentos.length === 0"
+                    variant="info"
+                    message="No hay medicamentos para mostrar."
+                />
+                <ul v-else class="flex list-none flex-col gap-3 md:grid md:grid-cols-2">
+                    <li v-for="medicamento in ultimosMedicamentos" :key="medicamento.id">
+                        <MedicamentoCard :medicamento="medicamento" />
+                    </li>
+                </ul>
+            </LoadingContext>
         </section>
 
         <LugaresAdheridos />

@@ -1,81 +1,99 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { useAuth } from '../composables/useAuth';
+import useAuth from '../composables/useAuth.js';
 
 const routes = [
     {
         path: '/',
         name: 'home',
-        component: () => import('../views/HomeView.vue'),
+        component: () => import('../pages/HomeView.vue'),
     },
     {
         path: '/recibir',
         name: 'recibir',
-        component: () => import('../views/CatalogoView.vue'),
+        component: () => import('../pages/CatalogoView.vue'),
     },
     {
         path: '/catalogo',
         name: 'catalogo',
-        component: () => import('../views/CatalogoView.vue'),
+        component: () => import('../pages/CatalogoView.vue'),
     },
     {
         path: '/medicamento/:id',
         name: 'medicamento-detalle',
-        component: () => import('../views/MedicamentoDetalleView.vue'),
+        component: () => import('../pages/MedicamentoDetalleView.vue'),
     },
     {
         path: '/medicamento/:id/solicitar',
         name: 'medicamento-solicitar',
-        component: () => import('../views/SolicitarMedicamentoView.vue'),
+        component: () => import('../pages/SolicitarMedicamentoView.vue'),
         meta: { requiereSesion: true },
     },
     {
         path: '/login',
         name: 'login',
-        component: () => import('../views/LoginView.vue'),
+        component: () => import('../pages/LoginView.vue'),
         meta: { soloInvitados: true },
     },
     {
         path: '/registro',
         name: 'registro',
-        component: () => import('../views/RegistroView.vue'),
+        component: () => import('../pages/RegistroView.vue'),
         meta: { soloInvitados: true },
     },
     {
         path: '/terminos',
         name: 'terminos',
-        component: () => import('../views/TerminosView.vue'),
+        component: () => import('../pages/TerminosView.vue'),
     },
     {
         path: '/declaracion-jurada',
         name: 'declaracion-jurada',
-        component: () => import('../views/DeclaracionJuradaView.vue'),
+        component: () => import('../pages/DeclaracionJuradaView.vue'),
     },
     {
         path: '/perfil',
         name: 'perfil',
-        component: () => import('../views/PerfilView.vue'),
+        component: () => import('../pages/PerfilView.vue'),
+        meta: { requiereSesion: true },
+    },
+    {
+        path: '/perfil/datos',
+        name: 'perfil-datos',
+        component: () => import('../pages/PerfilDatosView.vue'),
+        meta: { requiereSesion: true },
+    },
+    {
+        path: '/perfil/donaciones',
+        name: 'perfil-donaciones',
+        component: () => import('../pages/PerfilDonacionesView.vue'),
+        meta: { requiereSesion: true },
+    },
+    {
+        path: '/perfil/solicitudes',
+        name: 'perfil-solicitudes',
+        component: () => import('../pages/PerfilSolicitudesView.vue'),
         meta: { requiereSesion: true },
     },
     {
         path: '/adheridos',
         name: 'adheridos',
-        component: () => import('../views/AdheridosView.vue'),
+        component: () => import('../pages/AdheridosView.vue'),
     },
     {
         path: '/donar',
         name: 'donar',
-        component: () => import('../views/DonarView.vue'),
+        component: () => import('../pages/DonarView.vue'),
         meta: { requiereSesion: true },
     },
     {
         path: '/solicitud/:solicitudId/chat',
         name: 'chat-solicitud',
-        component: () => import('../views/ChatView.vue'),
+        component: () => import('../pages/ChatView.vue'),
         meta: { requiereSesion: true },
     },
     {
         path: '/admin',
-        component: () => import('../views/AdminLayout.vue'),
+        component: () => import('../pages/AdminLayout.vue'),
         meta: { requiereSesion: true, requiereAdmin: true },
         children: [
             {
@@ -85,23 +103,23 @@ const routes = [
             {
                 path: 'donaciones',
                 name: 'admin-donaciones',
-                component: () => import('../views/AdminDonacionesView.vue'),
+                component: () => import('../pages/AdminDonacionesView.vue'),
             },
             {
                 path: 'vademecum',
                 name: 'admin-vademecum',
-                component: () => import('../views/AdminVademecumView.vue'),
+                component: () => import('../pages/AdminVademecumView.vue'),
             },
             {
                 path: 'usuarios',
                 name: 'admin-usuarios',
-                component: () => import('../views/AdminUsuariosView.vue'),
+                component: () => import('../pages/AdminUsuariosView.vue'),
             },
         ],
     },
 ];
 
-export const router = createRouter({
+const router = createRouter({
     history: createWebHistory(),
     routes,
     scrollBehavior(to, from, savedPosition) {
@@ -115,7 +133,7 @@ export const router = createRouter({
     },
 });
 
-router.beforeEach(async function (to) {
+router.beforeEach(async (to) => {
     const { sesion, perfil, errorPerfil, esperarSesionInicial, esperarPerfil, mostrarAviso } = useAuth();
     await esperarSesionInicial();
 
@@ -140,3 +158,5 @@ router.beforeEach(async function (to) {
         }
     }
 });
+
+export default router;

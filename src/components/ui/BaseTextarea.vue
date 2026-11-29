@@ -66,50 +66,50 @@ const emit = defineEmits(['update:modelValue']);
 
 const idAutomatico = useId();
 
-const idTextarea = computed(function () {
+const idTextarea = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idError = computed(function () {
-    return idTextarea.value + '-error';
+const idError = computed(() => {
+    return `${idTextarea.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idTextarea.value + '-hint';
+const idHint = computed(() => {
+    return `${idTextarea.value}-hint`;
 });
 
 const errorInterno = ref('');
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     if (props.error !== '') {
         return props.error;
     }
     return errorInterno.value;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
-const tieneLimite = computed(function () {
+const tieneLimite = computed(() => {
     return Number.isFinite(props.maxlength) && props.maxlength >= 0;
 });
 
-const mostrarContador = computed(function () {
+const mostrarContador = computed(() => {
     return props.showCounter && tieneLimite.value;
 });
 
-const longitud = computed(function () {
+const longitud = computed(() => {
     if (props.modelValue === null || props.modelValue === undefined) {
         return 0;
     }
     return String(props.modelValue).length;
 });
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -132,7 +132,7 @@ const clasesBase = [
     'disabled:cursor-not-allowed disabled:bg-muted/10',
 ].join(' ');
 
-const clases = computed(function () {
+const clases = computed(() => {
     const estado = tieneError.value
         ? 'border-danger hover:border-danger focus-visible:ring-danger'
         : 'border-line hover:border-primary focus-visible:ring-primary';

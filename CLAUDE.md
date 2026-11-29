@@ -1,0 +1,76 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Ecofarma MVP: a web app where people donate unused, unexpired medicines (with photos of the packaging) and other people request them. Admins validate donations and manage the vademécum (list of enabled medicines). Requests that need a prescription require an uploaded recipe photo. UI copy, identifiers, comments and error messages are in Spanish (Rioplatense voseo: "Intentá", "Tenés", "Completá") — keep that style when adding user-facing text.
+
+## Commands
+
+Package manager is pnpm (`packageManager` in package.json). `.npmrc` sets `ignore-scripts=true`.
+
+```bash
+pnpm install
+pnpm dev        # Vite dev server
+pnpm build      # vite build
+pnpm preview    # serve the production build
+```
+
+There is no test runner and no linter configured in package.json. Don't invent test/lint commands; verify changes with `pnpm build` and by exercising the affected view in `pnpm dev`.
+
+Local Supabase (CLI is a devDependency; `supabase/config.toml` sets the local ports: API 54321, DB 54322, Studio 54323):
+
+```bash
+pnpm exec supabase start        # boots the local stack (needs Docker)
+pnpm exec supabase db reset     # re-applies supabase/migrations and supabase/seed.sql
+pnpm exec supabase functions serve   # runs the edge functions locally
+pnpm exec supabase functions deploy <nombre-funcion>
+```
+
+`seed.sql` contains public dev passwords and must not be run against production.
+
+Environment: copy `.env.example` to `.env.local` and fill `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (anon/publishable key only — never service_role in the frontend). `src/lib/env.js` throws in production if these are missing and only warns in dev.
+
+## Architecture
+
+**Frontend (Vue 3 + Vite + Tailwind v4 + vue-router 5, JavaScript only, no TypeScript).** `@` aliases `src/`.
+
+- `src/router/router.js` holds all routes and the global guard. Routes with `meta.requiereSesion` redirect to `/login`; `soloInvitados` routes (login/registro) redirect logged-in users to `/catalogo`; `requiereAdmin` (the `/admin` subtree) requires `profiles.rol === 'admin'`. The guard awaits `useAuth().esperarSesionInicial()` and `esperarPerfil()`, so any change to auth state must keep those promises resolving.
+- `src/App.vue` keeps some pages alive via `KeepAlive` (`vistasConBorrador`: RegistroView, DonarView, MedicamentoDetalleView) so form drafts survive navigation. It matches component names (file name or `defineOptions`). `SolicitarMedicamentoView` holds the request form but is not in the list.
+
+**Layering inside `src/`.** Data flows in one direction:
+
+1. `src/services/*.js` — the only layer that talks to Supabase (queries, `functions.invoke`) or external APIs (`georef.js`). Functions return `{ ok, error }` or `{ data, error }` rather than throwing. Also holds the domain validators (`validarSolicitud`, `validarDonacion`, …) and their Spanish error messages. `services/supabase.js` is the single client instance; all Storage access goes through `services/storage.js` (`subirArchivo`, `obtenerUrlArchivo`, `borrarArchivos`). Realtime subscribe functions return their own unsubscribe function. Exported service functions have JSDoc (`@param`, `@returns`).
+2. `src/composables/use*.js` — reactive state wrapping the services (loading/error/success flags, pagination, toasts). State is created per call, except `useAuth.js` and `useToast.js`, which keep it at module scope as app-wide singletons. A page with several responsibilities can also group its state in local `useX()` functions at the bottom of its `<script setup>` (`useFotosDonacion` in DonarView, `usePasosRegistro` in RegistroView, `useIdentidadCabecera` in HeaderInicio), called at the top of the script.
+3. `src/pages/` and `src/components/` — pages and presentation. Generic UI primitives are in `src/components/ui/`; feature components live in `layout/`, `medicamentos/`.
+
+`src/lib/` holds pure helpers with no Supabase access (env, dates, text filters, file extensions, function-error parsing).
+
+When adding a feature that calls the backend, follow this split rather than querying Supabase from a component or composable.
+
+**Frontend conventions** (taken from the course teacher's reference project in `clase-docente/`, which is gitignored: read it for style, never edit or import it).
+
+- Composables and the router use `export default`; relative imports include the `.js` extension.
+- Page titles use `<BaseH1>` (adds `text-primary` via the `.h1` class in `@layer components`; pass other classes through `class`).
+- Loading states use `<LoadingContext :loading mensaje>`, which shows the text while loading and renders its slot afterwards.
+- Cross-component dependencies use `provide`/`inject` with `Symbol` keys from `src/constants/symbols.js`, providing functions rather than state. The success modal works this way: `App.vue` owns `useModalExito()` and pages inject `CLAVE_MODAL_EXITO`.
+- Callbacks and computed values use arrow functions; named top-level functions keep `function name()`. Build strings with template literals, not `+`.
+- Fixed Tailwind class sets go in `src/style.css` under `@layer components` (`.h1`, `.enlace-volver`, `.enlace-chat`), with `@apply`. Conditional classes are written in the template with `:class` (object or ternary), not with functions that return strings.
+- Message lists are `<ol>`/`<li>`. Sections without a visible heading get a visually hidden `<h2 class="sr-only">` (ChatView).
+- Realtime channel names follow `entidad:id:tema` (the chat uses `solicitud:{id}:mensajes`).
+
+**Backend is entirely Supabase.** There is no custom server besides the edge functions.
+
+- `supabase/migrations/` is the schema source of truth, applied in timestamp order. RLS policies are in `20261005114637_rls_policies.sql`, grants in `20261005115304_table_grants.sql`. Add new migrations with the CLI rather than editing old ones.
+- `supabase/functions/` (Deno, `npm:@supabase/supabase-js@2`) hold the write paths that need business rules or the service role: `crear-solicitud`, `confirmar-entrega`, `cancelar-solicitud`, `publicar-medicamento`. Each one authenticates the caller by the forwarded `Authorization` bearer token via `auth.getUser(token)` and checks `profiles.is_validado`, then performs writes with the service-role client (so RLS does not protect those writes; the function's own checks do). Errors are returned as `{ error: "<mensaje en español>" }` with an HTTP status, and the frontend reads them via `src/lib/erroresFuncion.js`. Keep that contract when adding a function.
+- Storage buckets: `fotos-envases` (public) and `recetas-medicas` (private, so the public-style URL saved in `receta_medica_url` cannot be opened directly; showing a recipe needs a signed URL). Recipe paths are prefixed with the user id; `crear-solicitud` validates that the submitted `receta_medica_url` starts with the caller's prefix, so keep that check if you change upload paths.
+- The realtime chat (`ChatView.vue`, `solicitud_mensajes`) relies on Postgres Changes, and RLS on `solicitud_mensajes` is what limits delivery to the donor and receptor of the request.
+
+**Domain state machines** (enforced by DB `check` constraints and by the edge functions — keep them in sync):
+
+- `medicamentos.estado`: `publicar-medicamento` sets `disponible` if the donation matches a vademécum entry, otherwise `pendiente_revision` (rejections carry `motivo_rechazo`, set outside these functions). `crear-solicitud` reserves with a conditional update `where estado = 'disponible'` → `reservado`; `confirmar-entrega` moves it to `entregado`, and `cancelar-solicitud` returns it to `disponible`. Each transition is a conditional update on the previous value, with a compensating rollback if the paired update fails.
+- `solicitudes.estado`: `pendiente_coordinacion` → `en_camino` → `completado` (via `confirmar-entrega`), or `cancelado` (via `cancelar-solicitud`, from the active states). A 6-digit `codigo_confirmacion` is generated server-side and only exposed to the receptor through the `obtener_codigo_confirmacion` RPC; `confirmar-entrega` checks it.
+- A medicine "requires prescription" when `medicamento_habilitado_id` is null (free-text donation) or its vademécum entry has `requiere_receta = true`. The same rule is duplicated in `MedicamentoDetalleView`, `SolicitarMedicamentoView` and `crear-solicitud`.
+
+**Date handling.** Expiry dates are compared as `YYYY-MM-DD` strings against today's date from `obtenerFechaDeHoy()`. The two sides differ: edge functions use the `America/Argentina/Buenos_Aires` calendar day, while `src/lib/fechas.js` uses the browser's local date (and the public catalog RLS policy uses the database's `current_date`). Don't compare expiry with `Date` timestamps.

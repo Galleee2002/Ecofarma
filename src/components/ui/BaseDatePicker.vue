@@ -63,34 +63,34 @@ const vista = ref({
 
 const diasSemana = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-const idInput = computed(function () {
+const idInput = computed(() => {
     if (props.id !== '') {
         return props.id;
     }
     return idAutomatico;
 });
 
-const idCalendario = computed(function () {
-    return idInput.value + '-calendario';
+const idCalendario = computed(() => {
+    return `${idInput.value}-calendario`;
 });
 
-const idError = computed(function () {
-    return idInput.value + '-error';
+const idError = computed(() => {
+    return `${idInput.value}-error`;
 });
 
-const idHint = computed(function () {
-    return idInput.value + '-hint';
+const idHint = computed(() => {
+    return `${idInput.value}-hint`;
 });
 
-const mensajeError = computed(function () {
+const mensajeError = computed(() => {
     return props.error;
 });
 
-const tieneError = computed(function () {
+const tieneError = computed(() => {
     return mensajeError.value !== '';
 });
 
-const descripcion = computed(function () {
+const descripcion = computed(() => {
     const ids = [];
     if (tieneError.value) {
         ids.push(idError.value);
@@ -104,7 +104,7 @@ const descripcion = computed(function () {
     return ids.join(' ');
 });
 
-const textoVisible = computed(function () {
+const textoVisible = computed(() => {
     const fecha = parsearFecha(props.modelValue);
     if (fecha === null) {
         return '';
@@ -116,13 +116,13 @@ const textoVisible = computed(function () {
     });
 });
 
-const tituloMes = computed(function () {
+const tituloMes = computed(() => {
     const fecha = new Date(vista.value.anio, vista.value.mes, 1);
     const texto = fecha.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
     return texto.charAt(0).toUpperCase() + texto.slice(1);
 });
 
-const puedeIrAtras = computed(function () {
+const puedeIrAtras = computed(() => {
     const minima = parsearFecha(props.min);
     if (minima === null) {
         return true;
@@ -133,7 +133,7 @@ const puedeIrAtras = computed(function () {
     return vista.value.anio === minima.getFullYear() && vista.value.mes > minima.getMonth();
 });
 
-const celdas = computed(function () {
+const celdas = computed(() => {
     const anio = vista.value.anio;
     const mes = vista.value.mes;
     const primero = new Date(anio, mes, 1);
@@ -143,7 +143,7 @@ const celdas = computed(function () {
 
     for (let i = 0; i < huecos; i++) {
         resultado.push({
-            clave: 'vacio-' + i,
+            clave: `vacio-${i}`,
             vacio: true,
         });
     }
@@ -178,7 +178,7 @@ const tamanos = {
     lg: 'min-h-12 px-4 text-lg',
 };
 
-const clases = computed(function () {
+const clases = computed(() => {
     const tamano = tamanos[props.size] ?? tamanos.md;
     const estado = tieneError.value
         ? 'border-danger hover:border-danger focus-visible:ring-danger'
@@ -216,7 +216,7 @@ function formatearIso(fecha) {
     const anio = fecha.getFullYear();
     const mes = String(fecha.getMonth() + 1).padStart(2, '0');
     const dia = String(fecha.getDate()).padStart(2, '0');
-    return anio + '-' + mes + '-' + dia;
+    return `${anio}-${mes}-${dia}`;
 }
 
 function diaSemanaLunes(fecha) {
@@ -304,12 +304,12 @@ function elegir(iso) {
 function clasesDia(celda) {
     const base = 'inline-flex size-9 items-center justify-center rounded-sm font-sans text-sm';
     if (celda.deshabilitado) {
-        return base + ' cursor-not-allowed text-muted/50';
+        return `${base} cursor-not-allowed text-muted/50`;
     }
     if (celda.seleccionado) {
-        return base + ' bg-primary text-surface';
+        return `${base} bg-primary text-surface`;
     }
-    return base + ' cursor-pointer text-foreground hover:bg-primary-soft';
+    return `${base} cursor-pointer text-foreground hover:bg-primary-soft`;
 }
 
 function alClicDocumento(evento) {
@@ -330,12 +330,12 @@ function alTeclaDocumento(evento) {
     }
 }
 
-onMounted(function () {
+onMounted(() => {
     document.addEventListener('mousedown', alClicDocumento);
     document.addEventListener('keydown', alTeclaDocumento);
 });
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     document.removeEventListener('mousedown', alClicDocumento);
     document.removeEventListener('keydown', alTeclaDocumento);
 });
@@ -394,7 +394,7 @@ onBeforeUnmount(function () {
                 <div class="grid grid-cols-7 gap-1">
                     <span
                         v-for="(dia, indice) in diasSemana"
-                        :key="indice + '-' + dia"
+                        :key="`${indice}-${dia}`"
                         class="inline-flex size-9 items-center justify-center font-sans text-xs font-semibold text-muted"
                     >
                         {{ dia }}

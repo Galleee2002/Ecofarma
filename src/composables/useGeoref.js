@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref } from 'vue';
-import { listarLocalidadesPorProvincia, listarProvincias, validarLocalidad } from '../lib/georef';
+import { listarLocalidadesPorProvincia, listarProvincias, validarLocalidad } from '../services/georef.js';
 
-export function useGeoref() {
+export default function useGeoref() {
     const opcionesProvincia = ref([]);
     const opcionesLocalidad = ref([]);
     const cargandoProvincias = ref(false);
@@ -83,7 +83,7 @@ export function useGeoref() {
         return false;
     }
 
-    onBeforeUnmount(function () {
+    onBeforeUnmount(() => {
         pedidoLocalidad += 1;
     });
 

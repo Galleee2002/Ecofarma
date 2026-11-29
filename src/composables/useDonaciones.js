@@ -4,9 +4,9 @@ import {
     listarMisDonaciones,
     publicarDonacionEnServidor,
     validarDonacion,
-} from '../lib/donaciones';
+} from '../services/donaciones.js';
 
-export function useDonaciones() {
+export default function useDonaciones() {
     const donaciones = ref([]);
     const cargando = ref(false);
     const cargado = ref(false);

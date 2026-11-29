@@ -68,41 +68,41 @@ let paddingAnterior = '';
 let scrollBloqueado = false;
 let temporizadorSalida = null;
 
-const variante = computed(function () {
+const variante = computed(() => {
     if (props.variant === 'danger' || props.variant === 'success') {
         return props.variant;
     }
     return 'default';
 });
 
-const tamano = computed(function () {
+const tamano = computed(() => {
     if (props.size === 'sm' || props.size === 'lg') {
         return props.size;
     }
     return 'md';
 });
 
-const usaEncabezadoPorDefecto = computed(function () {
+const usaEncabezadoPorDefecto = computed(() => {
     return typeof slots.header !== 'function';
 });
 
-const tieneTitulo = computed(function () {
+const tieneTitulo = computed(() => {
     return props.title !== '';
 });
 
-const tieneDescripcion = computed(function () {
+const tieneDescripcion = computed(() => {
     return props.description !== '';
 });
 
-const tieneEyebrow = computed(function () {
+const tieneEyebrow = computed(() => {
     return props.eyebrow !== '';
 });
 
-const muestraEncabezadoPorDefecto = computed(function () {
+const muestraEncabezadoPorDefecto = computed(() => {
     return usaEncabezadoPorDefecto.value && (tieneTitulo.value || tieneDescripcion.value || tieneEyebrow.value);
 });
 
-const etiquetaAccesible = computed(function () {
+const etiquetaAccesible = computed(() => {
     if (usaEncabezadoPorDefecto.value && tieneTitulo.value) {
         return undefined;
     }
@@ -112,28 +112,28 @@ const etiquetaAccesible = computed(function () {
     return 'Diálogo';
 });
 
-const idEtiqueta = computed(function () {
+const idEtiqueta = computed(() => {
     if (usaEncabezadoPorDefecto.value && tieneTitulo.value) {
         return idTitulo;
     }
     return undefined;
 });
 
-const idDescripcionActiva = computed(function () {
+const idDescripcionActiva = computed(() => {
     if (usaEncabezadoPorDefecto.value && tieneDescripcion.value) {
         return idDescripcion;
     }
     return undefined;
 });
 
-const rolDialogo = computed(function () {
+const rolDialogo = computed(() => {
     if (variante.value === 'danger') {
         return 'alertdialog';
     }
     return 'dialog';
 });
 
-const etiquetaContexto = computed(function () {
+const etiquetaContexto = computed(() => {
     if (variante.value === 'danger') {
         return 'Acción destructiva';
     }
@@ -143,18 +143,18 @@ const etiquetaContexto = computed(function () {
     return '';
 });
 
-const clasesEyebrow = computed(function () {
+const clasesEyebrow = computed(() => {
     const base = 'font-sans text-xs font-semibold tracking-[0.14em] uppercase';
     if (variante.value === 'danger') {
-        return base + ' text-danger';
+        return `${base} text-danger`;
     }
     if (variante.value === 'success') {
-        return base + ' text-icon';
+        return `${base} text-icon`;
     }
-    return base + ' text-primary';
+    return `${base} text-primary`;
 });
 
-const clasesAncho = computed(function () {
+const clasesAncho = computed(() => {
     if (tamano.value === 'sm') {
         return 'max-w-sm';
     }
@@ -164,7 +164,7 @@ const clasesAncho = computed(function () {
     return 'max-w-[480px]';
 });
 
-const clasesRelleno = computed(function () {
+const clasesRelleno = computed(() => {
     if (tamano.value === 'sm') {
         return 'p-5 sm:p-6';
     }
@@ -174,14 +174,14 @@ const clasesRelleno = computed(function () {
     return 'p-6 sm:p-8';
 });
 
-const clasesTitulo = computed(function () {
+const clasesTitulo = computed(() => {
     if (tamano.value === 'sm') {
         return 'font-heading text-lg font-bold text-balance text-foreground';
     }
     return 'font-heading text-xl font-bold text-balance text-foreground';
 });
 
-const clasesPanel = computed(function () {
+const clasesPanel = computed(() => {
     return [
         'panel-modal relative z-10 w-full origin-center',
         clasesAncho.value,
@@ -191,7 +191,7 @@ const clasesPanel = computed(function () {
     ].join(' ');
 });
 
-const clasesEncabezado = computed(function () {
+const clasesEncabezado = computed(() => {
     if (props.showClose) {
         return 'flex min-w-0 flex-col gap-2 pr-10';
     }
@@ -238,7 +238,7 @@ function bloquearScroll() {
     const barra = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
     if (barra > 0) {
-        document.body.style.paddingRight = barra + 'px';
+        document.body.style.paddingRight = `${barra}px`;
     }
     scrollBloqueado = true;
 }
@@ -356,7 +356,7 @@ function iniciarCierre() {
     visible.value = false;
 
     const espera = prefiereMenosMovimiento() ? 0 : 220;
-    temporizadorSalida = setTimeout(function () {
+    temporizadorSalida = setTimeout(() => {
         finalizarCierre();
     }, espera);
 }
@@ -408,17 +408,17 @@ function alCerrarNativo() {
     finalizarCierre();
 }
 
-onMounted(function () {
+onMounted(() => {
     if (props.open) {
         abrir();
     }
 });
 
 watch(
-    function () {
+    () => {
         return props.open;
     },
-    function (abierto) {
+    (abierto) => {
         if (abierto) {
             abrir();
             return;
@@ -427,7 +427,7 @@ watch(
     },
 );
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     if (temporizadorSalida !== null) {
         clearTimeout(temporizadorSalida);
         temporizadorSalida = null;

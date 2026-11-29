@@ -22,10 +22,10 @@ const ruta = useRoute();
 const menuAbierto = ref(false);
 
 watch(
-    function () {
+    () => {
         return ruta.fullPath;
     },
-    function () {
+    () => {
         menuAbierto.value = false;
     },
 );
@@ -38,7 +38,7 @@ function cerrarMenu() {
     if (!menuAbierto.value) {
         return;
     }
-    queueMicrotask(function () {
+    queueMicrotask(() => {
         menuAbierto.value = false;
     });
 }

@@ -1,10 +1,10 @@
 import { ref } from 'vue';
 
-const abierto = ref(false);
-const titulo = ref('');
-const detalle = ref('');
+export default function useModalExito() {
+    const abierto = ref(false);
+    const titulo = ref('');
+    const detalle = ref('');
 
-export function useModalExito() {
     function mostrar(tituloNuevo, detalleNuevo) {
         titulo.value = tituloNuevo;
         detalle.value = detalleNuevo || '';

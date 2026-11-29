@@ -1,6 +1,10 @@
-import { obtenerFechaDeHoy } from './fechas';
-import { supabase } from './supabase';
+import { obtenerFechaDeHoy } from '../lib/fechas.js';
+import { supabase } from './supabase.js';
 
+/**
+ * Lista los medicamentos disponibles para solicitar.
+ * @returns {Promise<{ data: object[] | null, error: object | null }>}
+ */
 export async function listarMedicamentosDisponibles() {
     return supabase
         .from('medicamentos')
@@ -9,6 +13,11 @@ export async function listarMedicamentosDisponibles() {
         .gte('fecha_vencimiento', obtenerFechaDeHoy());
 }
 
+/**
+ * Trae un medicamento disponible por su id.
+ * @param {string} id
+ * @returns {Promise<{ data: object | null, error: object | null }>}
+ */
 export async function obtenerMedicamentoDisponiblePorId(id) {
     return supabase
         .from('medicamentos')

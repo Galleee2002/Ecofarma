@@ -8,8 +8,9 @@ import BaseCheckbox from '../components/ui/BaseCheckbox.vue';
 import BaseCombobox from '../components/ui/BaseCombobox.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseSelect from '../components/ui/BaseSelect.vue';
-import { useAuth } from '../composables/useAuth';
-import { useGeoref } from '../composables/useGeoref';
+import useAuth from '../composables/useAuth.js';
+import useGeoref from '../composables/useGeoref.js';
+import BaseH1 from '../components/ui/BaseH1.vue';
 
 defineOptions({
     name: 'RegistroView',
@@ -29,8 +30,7 @@ const {
     provinciaEsValida,
 } = useGeoref();
 
-const paso = ref(1);
-const direccionPaso = ref('adelante');
+const { paso, direccionPaso, nombreTransicion, avanzar, retroceder, reiniciarPasos } = usePasosRegistro();
 const passwordConfirmacion = ref('');
 
 const datos = ref({
@@ -45,7 +45,7 @@ const datos = ref({
     aceptoDdjj: false,
 });
 
-const textoBoton = computed(function () {
+const textoBoton = computed(() => {
     if (paso.value !== 3) {
         return 'Siguiente';
     }
@@ -53,13 +53,6 @@ const textoBoton = computed(function () {
         return 'Creando cuenta...';
     }
     return 'Crear cuenta';
-});
-
-const nombreTransicion = computed(function () {
-    if (direccionPaso.value === 'atras') {
-        return 'paso-atras';
-    }
-    return 'paso-adelante';
 });
 
 function mensajeNativo(evento) {
@@ -72,7 +65,7 @@ function mensajeNativo(evento) {
 function actualizarDni(valor) {
     const limpio = String(valor).replace(/\D/g, '').slice(0, 8);
     datos.value.dni = limpio;
-    nextTick(function () {
+    nextTick(() => {
         const input = document.getElementById('registro-dni');
         if (input !== null && input.value !== limpio) {
             input.value = limpio;
@@ -93,15 +86,15 @@ function sincronizarConfirmacion() {
 }
 
 watch(
-    [passwordConfirmacion, function () {
+    [passwordConfirmacion, () => {
         return datos.value.password;
     }],
-    function () {
+    () => {
         sincronizarConfirmacion();
     },
 );
 
-onMounted(function () {
+onMounted(() => {
     cargarProvincias();
 });
 
@@ -141,8 +134,7 @@ async function validarDomicilio() {
 
 function continuar() {
     error.value = '';
-    direccionPaso.value = 'adelante';
-    paso.value += 1;
+    avanzar();
     if (paso.value === 3) {
         nextTick(sincronizarConfirmacion);
     }
@@ -150,15 +142,11 @@ function continuar() {
 
 function atras() {
     error.value = '';
-    if (paso.value > 1) {
-        direccionPaso.value = 'atras';
-        paso.value -= 1;
-    }
+    retroceder();
 }
 
 function reiniciarFormulario() {
-    paso.value = 1;
-    direccionPaso.value = 'adelante';
+    reiniciarPasos();
     passwordConfirmacion.value = '';
     datos.value = {
         name: '',
@@ -203,6 +191,37 @@ async function enviar() {
     }
     await registrar();
 }
+
+function usePasosRegistro() {
+    const paso = ref(1);
+    const direccionPaso = ref('adelante');
+
+    const nombreTransicion = computed(() => {
+        if (direccionPaso.value === 'atras') {
+            return 'paso-atras';
+        }
+        return 'paso-adelante';
+    });
+
+    function avanzar() {
+        direccionPaso.value = 'adelante';
+        paso.value += 1;
+    }
+
+    function retroceder() {
+        if (paso.value > 1) {
+            direccionPaso.value = 'atras';
+            paso.value -= 1;
+        }
+    }
+
+    function reiniciarPasos() {
+        paso.value = 1;
+        direccionPaso.value = 'adelante';
+    }
+
+    return { paso, direccionPaso, nombreTransicion, avanzar, retroceder, reiniciarPasos };
+}
 </script>
 
 <template>
@@ -211,7 +230,7 @@ async function enviar() {
             <RouterLink :to="{ name: 'catalogo' }" class="w-fit text-primary">Volver al catálogo</RouterLink>
             <BaseCard variant="surface" padding="lg" class="w-full rounded-md shadow-md">
                 <div class="flex flex-col gap-4">
-                    <h1 class="text-primary">Crear cuenta</h1>
+                    <BaseH1>Crear cuenta</BaseH1>
                     <p class="text-muted">Completá tus datos para donar o solicitar medicamentos en ecofarma.</p>
                     <Transition name="paso-fade" mode="out-in">
                         <p :key="paso" class="text-sm text-muted">Paso {{ paso }} de 3</p>

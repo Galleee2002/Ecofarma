@@ -6,9 +6,9 @@ import {
     listarMisSolicitudes,
     obtenerCodigoConfirmacion,
     validarSolicitud,
-} from '../lib/solicitudes';
+} from '../services/solicitudes.js';
 
-export function useSolicitudes() {
+export default function useSolicitudes() {
     const solicitudes = ref([]);
     const cargando = ref(false);
     const cargado = ref(false);

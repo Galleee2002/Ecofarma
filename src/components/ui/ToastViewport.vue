@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick } from 'vue';
 import BaseToast from './BaseToast.vue';
-import { useToast } from '../../composables/useToast';
+import useToast from '../../composables/useToast.js';
 
 const { toasts, dismiss, marcarHover, marcarFoco } = useToast();
 
@@ -14,13 +14,13 @@ function alPerderFoco(id, evento) {
 }
 
 function alCerrar(id) {
-    const contenedor = document.querySelector('[data-toast-id="' + id + '"]');
+    const contenedor = document.querySelector(`[data-toast-id="${id}"]`);
     const manteniaFoco = contenedor && contenedor.contains(document.activeElement);
     dismiss(id);
     if (!manteniaFoco) {
         return;
     }
-    nextTick(function () {
+    nextTick(() => {
         const siguiente = document.querySelector('[aria-label="Cerrar notificación"]');
         if (siguiente) {
             siguiente.focus();

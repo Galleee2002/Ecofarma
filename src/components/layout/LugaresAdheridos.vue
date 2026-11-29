@@ -52,7 +52,7 @@ function imagenVisible(lugar) {
                     <img
                         v-if="imagenVisible(lugar)"
                         :src="lugar.imagen"
-                        :alt="'Fachada de ' + lugar.nombre"
+                        :alt="`Fachada de ${lugar.nombre}`"
                         class="block size-full scale-[1.02] object-cover"
                         @error="marcarImagenRota(lugar.id)"
                     />

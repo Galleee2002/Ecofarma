@@ -1,8 +1,8 @@
 import { ref } from 'vue';
-import { actualizarEmailUsuario, actualizarPerfil, validarDatosPerfil } from '../lib/perfil';
-import { useAuth } from './useAuth';
+import { actualizarEmailUsuario, actualizarPerfil, validarDatosPerfil } from '../services/perfil.js';
+import useAuth from './useAuth.js';
 
-export function usePerfil() {
+export default function usePerfil() {
     const { sesion, perfil } = useAuth();
     const cargando = ref(false);
     const error = ref('');

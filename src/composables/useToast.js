@@ -39,7 +39,7 @@ function programarCierre(id, restante) {
         return;
     }
 
-    const idTimeout = setTimeout(function () {
+    const idTimeout = setTimeout(() => {
         dismiss(id);
     }, restante);
 
@@ -103,13 +103,13 @@ function marcarFoco(id, activo) {
 
 function dismiss(id) {
     limpiarTemporizador(id);
-    toasts.value = toasts.value.filter(function (toast) {
+    toasts.value = toasts.value.filter((toast) => {
         return toast.id !== id;
     });
 }
 
 function clear() {
-    toasts.value.forEach(function (toast) {
+    toasts.value.forEach((toast) => {
         limpiarTemporizador(toast.id);
     });
     toasts.value = [];
@@ -160,7 +160,7 @@ function info(message, options) {
     return mostrar('info', message, options);
 }
 
-export function useToast() {
+export default function useToast() {
     return {
         toasts,
         success,

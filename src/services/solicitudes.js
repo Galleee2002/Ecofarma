@@ -1,6 +1,7 @@
-import { obtenerExtension } from './archivos';
-import { leerMensajeDeError } from './erroresFuncion';
-import { supabase } from './supabase';
+import { obtenerExtension } from '../lib/archivos.js';
+import { leerMensajeDeError } from '../lib/erroresFuncion.js';
+import { borrarArchivos, obtenerUrlArchivo, subirArchivo } from './storage.js';
+import { supabase } from './supabase.js';
 
 const TAMANIO_MAXIMO_RECETA = 5 * 1024 * 1024;
 const TIPOS_DE_RECETA = ['image/jpeg', 'image/png', 'image/webp'];
@@ -9,6 +10,12 @@ const MENSAJE_ERROR_CREAR = 'No pudimos crear la solicitud. Intentá de nuevo en
 const MENSAJE_ERROR_CONFIRMAR = 'No pudimos confirmar la entrega. Intentá de nuevo en unos minutos.';
 const MENSAJE_ERROR_CANCELAR = 'No pudimos cancelar la solicitud. Intentá de nuevo en unos minutos.';
 
+/**
+ * Valida los datos de una solicitud y, si hace falta, la receta.
+ * @param {object} datos
+ * @param {File | null} archivoReceta
+ * @returns {string} Mensaje de error, o `""` si es válida.
+ */
 export function validarSolicitud(datos, archivoReceta) {
     if (datos.aceptoDdjj !== true) {
         return 'Tenés que aceptar la Declaración Jurada para solicitar el medicamento.';
@@ -38,23 +45,22 @@ export function validarSolicitud(datos, archivoReceta) {
     return '';
 }
 
-async function borrarReceta(ruta) {
-    if (ruta === '') {
-        return;
-    }
-
-    const { error: errorBorrar } = await supabase.storage.from(BUCKET_RECETAS).remove([ruta]);
-    if (errorBorrar) {
-        console.error(errorBorrar);
-    }
-}
-
+/**
+ * Trae el código de confirmación de la solicitud. Solo lo recibe el receptor.
+ * @param {string} solicitudId
+ * @returns {Promise<{ data: string | null, error: object | null }>}
+ */
 export async function obtenerCodigoConfirmacion(solicitudId) {
     return supabase.rpc('obtener_codigo_confirmacion', {
         p_solicitud_id: solicitudId,
     });
 }
 
+/**
+ * Lista las solicitudes del usuario.
+ * @param {string} userId
+ * @returns {Promise<{ data: object[] | null, error: object | null }>}
+ */
 export async function listarMisSolicitudes(userId) {
     return supabase
         .from('solicitudes')
@@ -63,6 +69,13 @@ export async function listarMisSolicitudes(userId) {
         .order('created_at', { ascending: false });
 }
 
+/**
+ * Sube la receta (si hace falta) y crea la solicitud mediante la función `crear-solicitud`.
+ * @param {string} userId
+ * @param {object} datos
+ * @param {File | null} archivoReceta
+ * @returns {Promise<{ ok: boolean, respuesta?: object, error?: string }>}
+ */
 export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
     const errorValidacion = validarSolicitud(datos, archivoReceta);
     if (errorValidacion !== '') {
@@ -73,9 +86,9 @@ export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
     let urlReceta = '';
 
     if (archivoReceta !== null) {
-        rutaReceta = userId + '/' + crypto.randomUUID() + '.' + obtenerExtension(archivoReceta);
+        rutaReceta = `${userId}/${crypto.randomUUID()}.${obtenerExtension(archivoReceta)}`;
 
-        const { error: errorSubida } = await supabase.storage.from(BUCKET_RECETAS).upload(rutaReceta, archivoReceta);
+        const { error: errorSubida } = await subirArchivo(rutaReceta, archivoReceta, BUCKET_RECETAS);
         if (errorSubida) {
             console.error(errorSubida);
             return {
@@ -84,8 +97,7 @@ export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
             };
         }
 
-        const { data: datosUrl } = supabase.storage.from(BUCKET_RECETAS).getPublicUrl(rutaReceta);
-        urlReceta = datosUrl.publicUrl;
+        urlReceta = obtenerUrlArchivo(rutaReceta, BUCKET_RECETAS);
     }
 
     const { data: respuesta, error: errorFuncion } = await supabase.functions.invoke('crear-solicitud', {
@@ -101,18 +113,24 @@ export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
 
     if (errorFuncion) {
         const mensaje = await leerMensajeDeError(errorFuncion, MENSAJE_ERROR_CREAR);
-        await borrarReceta(rutaReceta);
+        await borrarArchivos([rutaReceta], BUCKET_RECETAS);
         return { ok: false, error: mensaje };
     }
 
     if (!respuesta || !respuesta.id) {
-        await borrarReceta(rutaReceta);
+        await borrarArchivos([rutaReceta], BUCKET_RECETAS);
         return { ok: false, error: MENSAJE_ERROR_CREAR };
     }
 
     return { ok: true, respuesta };
 }
 
+/**
+ * Confirma la entrega con el código de 6 dígitos mediante la función `confirmar-entrega`.
+ * @param {string} solicitudId
+ * @param {string} codigo
+ * @returns {Promise<{ ok: boolean, error?: string }>}
+ */
 export async function confirmarEntregaEnServidor(solicitudId, codigo) {
     const codigoLimpio = codigo.trim();
     if (!/^[0-9]{6}$/.test(codigoLimpio)) {
@@ -138,6 +156,11 @@ export async function confirmarEntregaEnServidor(solicitudId, codigo) {
     return { ok: true };
 }
 
+/**
+ * Cancela la solicitud mediante la función `cancelar-solicitud`.
+ * @param {string} solicitudId
+ * @returns {Promise<{ ok: boolean, error?: string }>}
+ */
 export async function cancelarSolicitudEnServidor(solicitudId) {
     const { data: respuesta, error: errorFuncion } = await supabase.functions.invoke('cancelar-solicitud', {
         body: {

@@ -7,8 +7,8 @@ import {
     suscribirAuth,
     traducirError,
     validarRegistro,
-} from '../lib/auth';
-import { useToast } from './useToast';
+} from '../services/auth.js';
+import useToast from './useToast.js';
 
 const sesion = ref(null);
 const perfil = ref(null);
@@ -16,12 +16,12 @@ const errorPerfil = ref('');
 let authIniciado = false;
 
 let resolverSesionInicial;
-const sesionInicial = new Promise(function (resolver) {
+const sesionInicial = new Promise((resolver) => {
     resolverSesionInicial = resolver;
 });
 
 let resolverPerfil;
-let perfilListo = new Promise(function (resolver) {
+let perfilListo = new Promise((resolver) => {
     resolverPerfil = resolver;
 });
 
@@ -30,7 +30,7 @@ function marcarPerfilListo() {
 }
 
 function resetearEsperaPerfil() {
-    perfilListo = new Promise(function (resolver) {
+    perfilListo = new Promise((resolver) => {
         resolverPerfil = resolver;
     });
 }
@@ -106,7 +106,7 @@ function iniciarAuth() {
     }
     authIniciado = true;
 
-    suscribirAuth(function (evento, nuevaSesion) {
+    suscribirAuth((evento, nuevaSesion) => {
         actualizarSesion(nuevaSesion);
 
         if (evento === 'INITIAL_SESSION') {
@@ -120,7 +120,7 @@ function esperarSesionInicial() {
     return sesionInicial;
 }
 
-export function useAuth() {
+export default function useAuth() {
     const cargando = ref(false);
     const error = ref('');
 

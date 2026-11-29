@@ -16,7 +16,7 @@ const variantes = {
     neutral: 'text-muted',
 };
 
-const clases = computed(function () {
+const clases = computed(() => {
     return variantes[props.variant] ?? variantes.neutral;
 });
 </script>

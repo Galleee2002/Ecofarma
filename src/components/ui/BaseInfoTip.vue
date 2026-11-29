@@ -17,7 +17,7 @@ const raiz = ref(null);
 const abierto = ref(false);
 const idPanel = useId();
 
-const ariaExpanded = computed(function () {
+const ariaExpanded = computed(() => {
     return abierto.value ? 'true' : 'false';
 });
 
@@ -48,11 +48,11 @@ function alClicDocumento(evento) {
     }
 }
 
-onMounted(function () {
+onMounted(() => {
     document.addEventListener('mousedown', alClicDocumento);
 });
 
-onBeforeUnmount(function () {
+onBeforeUnmount(() => {
     document.removeEventListener('mousedown', alClicDocumento);
 });
 </script>

@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router';
+import BaseH1 from '../components/ui/BaseH1.vue';
 
 const router = useRouter();
 
@@ -20,9 +21,9 @@ function volver() {
             </button>
             <article class="flex flex-col gap-8 rounded-md bg-surface p-6 shadow-md sm:p-8">
                 <header class="flex flex-col gap-2">
-                    <h1 class="font-heading text-2xl font-bold text-primary sm:text-3xl">
+                    <BaseH1 class="font-heading text-2xl font-bold sm:text-3xl">
                         Declaración Jurada de ecofarma
-                    </h1>
+                    </BaseH1>
                     <p class="text-sm text-muted">
                         Documentos V1.0 para receptor y donante. Borrador sujeto a revisión jurídica y sanitaria.
                     </p>
