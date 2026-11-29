@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import { ChevronLeft, Trash2 } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
@@ -10,8 +10,10 @@ import useAuth from '../composables/useAuth.js';
 import useDonaciones from '../composables/useDonaciones.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
+import { CLAVE_MODAL_EXITO } from '../constants/symbols.js';
 
 const { sesion } = useAuth();
+const { mostrar: mostrarModalExito } = inject(CLAVE_MODAL_EXITO);
 const {
     donaciones,
     cargando: cargandoDonaciones,
@@ -79,6 +81,15 @@ async function alEliminar() {
     }
 }
 
+// El éxito se muestra cuando el modal de confirmación ya cerró, para que no se pisen al bloquear el scroll.
+function alCerrarModalEliminar() {
+    if (mensajeEliminar.value === '') {
+        return;
+    }
+    mostrarModalExito('Donación eliminada', mensajeEliminar.value);
+    mensajeEliminar.value = '';
+}
+
 onMounted(recargarDonaciones);
 </script>
 
@@ -94,7 +105,6 @@ onMounted(recargarDonaciones);
             </header>
 
             <BaseCard variant="surface" padding="md" class="perfil-entrada perfil-entrada-2 rounded-lg shadow-md sm:p-8">
-                <BaseAlert v-if="mensajeEliminar !== ''" class="mb-3" variant="success" :message="mensajeEliminar" />
                 <LoadingContext :loading="cargandoDonaciones" mensaje="Cargando tus donaciones...">
                     <div v-if="errorDonaciones !== ''" class="flex flex-col items-start gap-3">
                         <BaseAlert variant="error" :message="errorDonaciones" />
@@ -161,6 +171,7 @@ onMounted(recargarDonaciones);
                 :locked="eliminando"
                 :close-on-backdrop="!eliminando"
                 :close-on-esc="!eliminando"
+                @close="alCerrarModalEliminar"
             >
                 <BaseAlert v-if="errorEliminar !== ''" variant="error" :message="errorEliminar" />
                 <template #footer>

@@ -97,7 +97,7 @@ export default function useDonaciones() {
         }
 
         donaciones.value = donaciones.value.filter((donacion) => donacion.id !== donacionId);
-        mensajeEliminar.value = 'Donación eliminada.';
+        mensajeEliminar.value = 'Ya no figura entre tus donaciones.';
         eliminando.value = false;
         return true;
     }

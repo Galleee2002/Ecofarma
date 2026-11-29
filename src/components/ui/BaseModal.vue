@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
                                 </p>
                             </slot>
                         </header>
-                        <div v-if="$slots.default" class="min-w-0 font-sans text-base text-foreground">
+                        <div v-if="$slots.default" class="min-w-0 font-sans text-base text-foreground empty:hidden">
                             <slot />
                         </div>
                         <div v-if="$slots.footer" :class="clasesPie" data-modal-footer>
