@@ -40,9 +40,9 @@ function formatearFecha(fecha) {
 <template>
     <article class="flex min-w-0 flex-col gap-6">
         <header class="flex flex-col gap-2">
-            <div class="flex flex-wrap items-start gap-2 sm:justify-between">
-                <BaseH1 class="text-balance font-heading">{{ medicamento.nombre_comercial }}</BaseH1>
-                <BaseStatus class="self-start" :variant="requiereReceta ? 'warning' : 'success'">
+            <div class="flex items-start justify-between gap-2">
+                <BaseH1 class="min-w-0 flex-1 text-balance font-heading">{{ medicamento.nombre_comercial }}</BaseH1>
+                <BaseStatus class="self-start whitespace-nowrap" :variant="requiereReceta ? 'warning' : 'success'">
                     {{ requiereReceta ? 'Con receta' : 'Sin receta' }}
                 </BaseStatus>
             </div>

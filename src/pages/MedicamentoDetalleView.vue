@@ -45,10 +45,9 @@ watch(
     <main class="pagina">
         <RouterLink
             :to="{ name: 'catalogo' }"
-            class="-mx-2 inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-md px-2 font-sans font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="boton-volver-circular" aria-label="Volver al catálogo"
         >
-            <ChevronLeft :size="18" aria-hidden="true" />
-            Volver al catálogo
+            <ChevronLeft :size="22" aria-hidden="true" />
         </RouterLink>
 
         <LoadingContext :loading="cargando" mensaje="Cargando medicamento...">
