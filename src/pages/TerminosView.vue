@@ -16,21 +16,17 @@ function volver() {
 
 <template>
     <main class="fondo-trama min-h-[calc(100dvh-5rem)]">
-        <div class="pagina-media">
+        <div class="pagina-media gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-8">
             <button type="button" class="boton-volver-circular cursor-pointer" aria-label="Volver" @click="volver">
                 <ChevronLeft :size="22" aria-hidden="true" />
             </button>
-            <article class="flex flex-col gap-6 rounded-md bg-surface p-6 shadow-md sm:p-8">
+            <article class="flex flex-col gap-6 rounded-md bg-surface p-4 shadow-md sm:p-8">
                 <header class="flex flex-col gap-2">
-                    <BaseH1 class="font-heading text-2xl font-bold sm:text-3xl">
+                    <BaseH1 class="text-balance text-xl sm:text-3xl">
                         Términos y Condiciones de Uso de ecofarma
                     </BaseH1>
                     <p class="text-sm text-muted">
-                        Versión 1 — Definición, alcance, rol de ecofarma y catálogo de medicamentos
-                    </p>
-                    <p class="text-sm text-muted">
-                        Estado del documento: borrador preliminar sujeto a revisión jurídica, sanitaria y a las decisiones
-                        definitivas del equipo de ecofarma.
+                        Definición, alcance, rol de ecofarma y vademécum de medicamentos
                     </p>
                 </header>
 
@@ -88,8 +84,12 @@ function volver() {
                 <section class="flex flex-col gap-3">
                     <h2 class="font-heading text-lg font-bold text-foreground">3. Usuarios de ecofarma</h2>
                     <p class="text-foreground">
-                        En esta primera versión del servicio, ecofarma estará destinada exclusivamente a personas físicas
-                        que actúen a título individual.
+                        ecofarma está destinada exclusivamente a personas físicas que actúen a título individual.
+                    </p>
+                    <p class="text-foreground">
+                        Para donar o solicitar medicamentos es necesario registrarse proporcionando nombre, DNI, teléfono,
+                        provincia, localidad, calle, correo electrónico y contraseña, y aceptar estos Términos y
+                        Condiciones y la Declaración Jurada.
                     </p>
                     <p class="text-foreground">
                         Dentro de la plataforma podrán existir, principalmente, dos tipos de participación:
@@ -107,8 +107,8 @@ function volver() {
                         operación.
                     </p>
                     <p class="text-foreground">
-                        En esta etapa del proyecto no se contempla la participación directa de organizaciones,
-                        fundaciones, empresas u otras personas jurídicas como donantes o receptores.
+                        No se admite la participación directa de organizaciones, fundaciones, empresas u otras personas
+                        jurídicas como donantes o receptores.
                     </p>
                     <p class="text-foreground">
                         La incorporación futura de otros tipos de usuarios podrá dar lugar a modificaciones de estos
@@ -129,13 +129,11 @@ function volver() {
                     <p class="text-foreground">ecofarma podrá:</p>
                     <ul class="list-disc space-y-1 pl-5 text-foreground">
                         <li>establecer requisitos para la publicación de medicamentos;</li>
-                        <li>mantener un catálogo de referencia de medicamentos;</li>
-                        <li>revisar medicamentos que no se encuentren previamente incorporados en dicho catálogo;</li>
+                        <li>mantener un vademécum de medicamentos habilitados;</li>
+                        <li>revisar medicamentos que no se encuentren incorporados en dicho vademécum;</li>
                         <li>
-                            aprobar o rechazar solicitudes de publicación conforme a los criterios definidos por la
-                            plataforma;
+                            aprobar o rechazar publicaciones conforme a los criterios definidos por la plataforma;
                         </li>
-                        <li>solicitar información adicional a los usuarios;</li>
                         <li>rechazar, suspender o eliminar publicaciones;</li>
                         <li>
                             intervenir ante publicaciones o conductas que resulten sospechosas, fraudulentas, maliciosas
@@ -164,32 +162,28 @@ function volver() {
                         pueda implementar.
                     </p>
                     <p class="text-foreground">
-                        Los requisitos específicos relacionados con el estado del medicamento, conservación, integridad
-                        del envase, vencimiento, procedencia, trazabilidad y demás condiciones necesarias para permitir
-                        una donación serán establecidos separadamente conforme a los criterios sanitarios y jurídicos que
-                        correspondan.
+                        Las condiciones que debe cumplir el medicamento respecto de su estado, conservación, integridad
+                        del envase, vencimiento y procedencia se detallan en la Declaración Jurada del Donante.
                     </p>
                 </section>
 
                 <section class="flex flex-col gap-3">
-                    <h2 class="font-heading text-lg font-bold text-foreground">6. Catálogo de medicamentos de ecofarma</h2>
+                    <h2 class="font-heading text-lg font-bold text-foreground">6. Vademécum de ecofarma</h2>
                     <p class="text-foreground">
-                        ecofarma dispondrá de un catálogo de referencia denominado provisionalmente “Catálogo de
-                        medicamentos habilitados”, compuesto por información utilizada para identificar medicamentos que
-                        pueden iniciar el proceso de publicación dentro de la plataforma.
+                        ecofarma dispone de un vademécum de medicamentos habilitados, compuesto por información utilizada
+                        para identificar los medicamentos que pueden publicarse en la plataforma.
                     </p>
                     <p class="text-foreground">
-                        La inclusión de un producto en dicho catálogo permitirá a ecofarma reconocer determinados datos
-                        asociados al medicamento, tales como su denominación, principio activo o nombre genérico,
-                        concentración, forma farmacéutica, presentación, laboratorio titular y número de certificado
-                        cuando dicha información se encuentre disponible.
+                        El vademécum permite a ecofarma reconocer determinados datos asociados al medicamento, tales como
+                        su nombre comercial, principio activo, concentración, forma farmacéutica y presentación cuando
+                        dicha información se encuentre disponible, así como indicar si requiere receta.
                     </p>
                     <p class="text-foreground">
-                        La presencia de un medicamento en el catálogo no constituye por sí sola una certificación de que
+                        La presencia de un medicamento en el vademécum no constituye por sí sola una certificación de que
                         la unidad física ofrecida por un usuario se encuentra en condiciones adecuadas para ser donada.
                     </p>
                     <p class="text-foreground">
-                        La admisión de un medicamento dentro del catálogo deberá entenderse únicamente como uno de los
+                        La admisión de un medicamento dentro del vademécum deberá entenderse únicamente como uno de los
                         requisitos necesarios para permitir su publicación.
                     </p>
                     <p class="text-foreground">
@@ -199,17 +193,24 @@ function volver() {
                 </section>
 
                 <section class="flex flex-col gap-3">
-                    <h2 class="font-heading text-lg font-bold text-foreground">7. Medicamentos incluidos en el catálogo</h2>
+                    <h2 class="font-heading text-lg font-bold text-foreground">7. Medicamentos incluidos en el vademécum</h2>
                     <p class="text-foreground">
-                        Cuando el medicamento seleccionado por el usuario se encuentre previamente reconocido dentro del
-                        catálogo de ecofarma, la plataforma podrá permitir que el usuario continúe con el proceso de
-                        publicación sin necesidad de una revisión manual previa destinada a identificar el producto.
+                        Para publicar un medicamento el donante deberá informar nombre comercial, principio activo,
+                        concentración, forma farmacéutica, cantidad, lote y fecha de vencimiento, y subir entre una y
+                        tres fotos del envase (JPG, PNG o WEBP, de hasta 5 MB cada una). La descripción es opcional. No se
+                        admiten medicamentos vencidos ni que venzan el mismo día de la publicación.
+                    </p>
+                    <p class="text-foreground">
+                        Cuando el principio activo, la concentración y la forma farmacéutica informados coincidan con un
+                        medicamento del vademécum, la publicación quedará disponible en el catálogo sin una revisión manual
+                        previa. La información y las fotos de las publicaciones disponibles son visibles para cualquier
+                        persona que visite el catálogo.
                     </p>
                     <p class="text-foreground">
                         Esta admisión no libera al donante de proporcionar la información requerida respecto de la unidad
                         que posee ni de aceptar las declaraciones y condiciones correspondientes.
                     </p>
-                    <p class="text-foreground">Asimismo, la inclusión del medicamento en el catálogo no implica que ecofarma:</p>
+                    <p class="text-foreground">Asimismo, la inclusión del medicamento en el vademécum no implica que ecofarma:</p>
                     <ul class="list-disc space-y-1 pl-5 text-foreground">
                         <li>haya inspeccionado físicamente la unidad;</li>
                         <li>pueda conocer de manera directa las condiciones en las que fue almacenada;</li>
@@ -229,43 +230,30 @@ function volver() {
                 </section>
 
                 <section class="flex flex-col gap-3">
-                    <h2 class="font-heading text-lg font-bold text-foreground">8. Medicamentos no incluidos en el catálogo</h2>
+                    <h2 class="font-heading text-lg font-bold text-foreground">8. Medicamentos no incluidos en el vademécum</h2>
                     <p class="text-foreground">
-                        Cuando un usuario pretenda ofrecer un medicamento que no se encuentre previamente incorporado en
-                        el catálogo, su publicación no será autorizada automáticamente.
+                        Cuando un usuario ofrezca un medicamento que no coincida con el vademécum, su publicación no será
+                        autorizada automáticamente.
                     </p>
                     <p class="text-foreground">
-                        La solicitud deberá quedar sujeta a un proceso de revisión por parte de ecofarma.
-                    </p>
-                    <p class="text-foreground">
-                        Durante dicho proceso, ecofarma podrá solicitar al usuario información adicional que permita
-                        identificar correctamente el medicamento y determinar si puede continuar dentro del proceso de
-                        publicación.
+                        La publicación quedará en estado “En revisión” y, mientras permanezca así, no se mostrará en el
+                        catálogo ni podrá ser solicitada.
                     </p>
                     <p class="text-foreground">Como resultado de la revisión, ecofarma podrá:</p>
                     <ul class="list-disc space-y-1 pl-5 text-foreground">
                         <li>
-                            <strong>Admitir la solicitud:</strong>
-                            permitiendo que el usuario continúe con los restantes requisitos necesarios para publicar el
-                            medicamento.
+                            <strong>Admitir la publicación:</strong>
+                            permitiendo que se muestre en el catálogo.
                         </li>
                         <li>
-                            <strong>Solicitar información adicional:</strong>
-                            manteniendo la solicitud pendiente hasta que se proporcionen los datos requeridos.
-                        </li>
-                        <li>
-                            <strong>Rechazar la solicitud:</strong>
-                            impidiendo la publicación del medicamento mediante ecofarma.
+                            <strong>Rechazar la publicación:</strong>
+                            impidiendo la donación del medicamento mediante ecofarma. El motivo del rechazo se informará en
+                            “Mis donaciones”.
                         </li>
                     </ul>
                     <p class="text-foreground">
-                        La admisión manual de una solicitud no deberá interpretarse como garantía absoluta sobre la unidad
-                        física que posea el usuario.
-                    </p>
-                    <p class="text-foreground">
-                        Los criterios sanitarios concretos mediante los cuales ecofarma pueda determinar que una unidad es
-                        “apta para donación” deberán ser definidos y validados antes de la implementación definitiva del
-                        servicio.
+                        La admisión manual de una publicación no deberá interpretarse como garantía absoluta sobre la
+                        unidad física que posea el usuario.
                     </p>
                 </section>
 
@@ -273,24 +261,20 @@ function volver() {
                     <h2 class="font-heading text-lg font-bold text-foreground">9. Alcance de la revisión realizada por ecofarma</h2>
                     <p class="text-foreground">
                         El proceso de revisión de ecofarma busca establecer controles adicionales sobre aquellos
-                        medicamentos que no hayan sido previamente reconocidos en el catálogo.
+                        medicamentos que no hayan sido previamente reconocidos en el vademécum.
                     </p>
                     <p class="text-foreground">
                         ecofarma podrá comprobar la identidad y características declaradas del medicamento utilizando las
                         fuentes y mecanismos de verificación que sean establecidos para tal finalidad.
                     </p>
                     <p class="text-foreground">
-                        Sin embargo, salvo que existan mecanismos adicionales específicamente habilitados para ello, una
-                        revisión realizada mediante información digital no equivale a una inspección física del producto.
+                        Sin embargo, una revisión realizada mediante información digital no equivale a una inspección
+                        física del producto.
                     </p>
                     <p class="text-foreground">
                         En consecuencia, la aprobación de una publicación no deberá interpretarse como una garantía de
                         ecofarma respecto de la seguridad, autenticidad, calidad, conservación o aptitud terapéutica de
                         la unidad concreta entregada entre los usuarios.
-                    </p>
-                    <p class="text-foreground">
-                        Los alcances definitivos de este procedimiento deberán ajustarse a la normativa sanitaria que
-                        resulte aplicable.
                     </p>
                 </section>
 
@@ -298,7 +282,7 @@ function volver() {
                     <h2 class="font-heading text-lg font-bold text-foreground">10. Facultad de control y moderación de ecofarma</h2>
                     <p class="text-foreground">
                         ecofarma podrá rechazar, suspender o eliminar una publicación aunque el medicamento figure dentro
-                        de su catálogo cuando existan motivos razonables para considerar que:
+                        de su vademécum cuando existan motivos razonables para considerar que:
                     </p>
                     <ul class="list-disc space-y-1 pl-5 text-foreground">
                         <li>la información proporcionada es falsa, contradictoria o incompleta;</li>
@@ -313,8 +297,12 @@ function volver() {
                         </li>
                     </ul>
                     <p class="text-foreground">
-                        La presencia de un medicamento dentro del catálogo no otorga al usuario un derecho automático e
+                        La presencia de un medicamento dentro del vademécum no otorga al usuario un derecho automático e
                         irrevocable a mantenerlo publicado.
+                    </p>
+                    <p class="text-foreground">
+                        ecofarma también podrá suspender cuentas. Una cuenta suspendida no puede publicar ni eliminar
+                        donaciones, solicitar medicamentos, enviar mensajes, cancelar solicitudes ni confirmar entregas.
                     </p>
                     <p class="text-foreground">
                         ecofarma podrá actuar preventivamente cuando considere necesario revisar una publicación antes de
@@ -323,11 +311,11 @@ function volver() {
                 </section>
 
                 <section class="flex flex-col gap-3">
-                    <h2 class="font-heading text-lg font-bold text-foreground">11. Actualización del catálogo</h2>
-                    <p class="text-foreground">El catálogo de ecofarma tendrá carácter dinámico.</p>
+                    <h2 class="font-heading text-lg font-bold text-foreground">11. Actualización del vademécum</h2>
+                    <p class="text-foreground">El vademécum de ecofarma tiene carácter dinámico.</p>
                     <p class="text-foreground">
-                        ecofarma podrá actualizar, ampliar, corregir, suspender o retirar medicamentos del catálogo cuando
-                        resulte necesario debido a:
+                        ecofarma podrá actualizar, ampliar, corregir, suspender o retirar medicamentos del vademécum
+                        cuando resulte necesario debido a:
                     </p>
                     <ul class="list-disc space-y-1 pl-5 text-foreground">
                         <li>actualizaciones de las fuentes de información utilizadas;</li>
@@ -339,10 +327,10 @@ function volver() {
                     </ul>
                     <p class="text-foreground">
                         El hecho de que un medicamento haya estado incluido previamente no garantiza su permanencia futura
-                        dentro del catálogo.
+                        dentro del vademécum.
                     </p>
                     <p class="text-foreground">
-                        ecofarma procurará utilizar información actualizada para mantener el catálogo, sin perjuicio de
+                        ecofarma procurará utilizar información actualizada para mantener el vademécum, sin perjuicio de
                         las verificaciones adicionales que correspondan antes de autorizar publicaciones.
                     </p>
                 </section>
@@ -366,14 +354,20 @@ function volver() {
                         las declaraciones correspondientes antes de recibir un medicamento.
                     </p>
                     <p class="text-foreground">
-                        Las obligaciones específicas del donante y del receptor serán desarrolladas en las respectivas
-                        Declaraciones Juradas de Donación y Recepción, que formarán parte del sistema documental de
+                        Las obligaciones específicas del donante y del receptor se desarrollan en las respectivas
+                        Declaraciones Juradas del Donante y del Receptor, que forman parte de la documentación de
                         ecofarma.
                     </p>
                 </section>
 
                 <section class="flex flex-col gap-3">
-                    <h2 class="font-heading text-lg font-bold text-foreground">13. Condiciones de entrega</h2>
+                    <h2 class="font-heading text-lg font-bold text-foreground">13. Solicitudes y condiciones de entrega</h2>
+                    <p class="text-foreground">
+                        Cada publicación admite una sola solicitud activa a la vez: al ser solicitada, queda reservada.
+                        Para solicitarla, el receptor deberá indicar el motivo, el nombre del destinatario cuando sea
+                        otra persona y adjuntar la foto de la receta cuando el medicamento la requiera. No es posible
+                        solicitar una donación propia.
+                    </p>
                     <p class="text-foreground">
                         ecofarma no realizará directamente el transporte, almacenamiento, custodia ni entrega física de
                         los medicamentos.
@@ -386,28 +380,38 @@ function volver() {
                         ecofarma actuará exclusivamente como plataforma intermediaria, facilitando el contacto y la
                         gestión de la operación, sin intervenir físicamente en la entrega del medicamento.
                     </p>
+                    <p class="text-foreground">
+                        La coordinación se realiza a través del chat de la solicitud. El receptor dispone de un código de
+                        retiro de 6 dígitos que entrega al donante al recibir el medicamento, y el donante lo carga en la
+                        plataforma para confirmar la entrega.
+                    </p>
+                    <p class="text-foreground">
+                        Mientras la entrega no haya sido confirmada, el donante o el receptor podrán cancelar la
+                        solicitud, y el medicamento volverá a estar disponible mientras se encuentre vigente. El donante
+                        podrá eliminar su publicación solo cuando esté disponible; al hacerlo se eliminan también sus
+                        solicitudes canceladas y los chats asociados.
+                    </p>
                 </section>
 
                 <section class="flex flex-col gap-3">
                     <h2 class="font-heading text-lg font-bold text-foreground">14. Aceptación de las condiciones</h2>
                     <p class="text-foreground">
-                        La utilización de ecofarma y la participación en operaciones de donación requerirán la aceptación
-                        de los presentes Términos y Condiciones y de las declaraciones o documentos adicionales aplicables
-                        a cada operación.
+                        La participación en operaciones de donación requiere la aceptación de los presentes Términos y
+                        Condiciones y de la Declaración Jurada al momento de registrarse. La Declaración Jurada del
+                        Donante así aceptada se aplica a cada medicamento que el usuario publique.
                     </p>
                     <p class="text-foreground">
-                        La aceptación de los Términos y Condiciones generales no sustituye la aceptación de la Declaración
-                        Jurada que corresponda a cada medicamento publicado o solicitado.
+                        Además, el receptor deberá aceptar los Términos y Condiciones y la Declaración Jurada en cada
+                        solicitud que realice.
                     </p>
                     <p class="text-foreground">
-                        ecofarma podrá impedir la publicación o solicitud de un medicamento cuando el usuario no haya
-                        aceptado los documentos requeridos.
+                        ecofarma no permite registrarse ni solicitar un medicamento sin haber aceptado los documentos
+                        requeridos.
                     </p>
                 </section>
 
                 <p class="border-t border-line pt-4 text-sm text-muted">
-                    Fin de la Parte I — Versión preliminar.
-                    <RouterLink :to="{ name: 'declaracion-jurada' }" class="text-primary">
+                    <RouterLink :to="{ name: 'declaracion-jurada' }" class="inline-flex min-h-11 items-center font-semibold text-primary">
                         Ver Declaración Jurada
                     </RouterLink>
                 </p>

@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { ChevronLeft } from '@lucide/vue';
+import BaseButton from '../components/ui/BaseButton.vue';
 import BaseH1 from '../components/ui/BaseH1.vue';
 
 const router = useRouter();
@@ -12,27 +13,42 @@ function volver() {
     }
     router.push({ name: 'recibir' });
 }
+
+// Se desplaza sin cambiar la URL para que "Volver" siga saliendo de la página.
+function irASeccion(id) {
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id).scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' });
+}
 </script>
 
 <template>
     <main class="fondo-trama min-h-[calc(100dvh-5rem)]">
-        <div class="pagina-media">
+        <div class="pagina-media gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-8">
             <button type="button" class="boton-volver-circular cursor-pointer" aria-label="Volver" @click="volver">
                 <ChevronLeft :size="22" aria-hidden="true" />
             </button>
-            <article class="flex flex-col gap-8 rounded-md bg-surface p-6 shadow-md sm:p-8">
+            <article class="flex flex-col gap-8 rounded-md bg-surface p-4 shadow-md sm:p-8">
                 <header class="flex flex-col gap-2">
-                    <BaseH1 class="font-heading text-2xl font-bold sm:text-3xl">
+                    <BaseH1 class="text-balance text-xl sm:text-3xl">
                         Declaración Jurada de ecofarma
                     </BaseH1>
                     <p class="text-sm text-muted">
-                        Documentos V1.0 para receptor y donante. Borrador sujeto a revisión jurídica y sanitaria.
+                        Declaraciones del receptor y del donante.
                     </p>
                 </header>
 
-                <section class="flex flex-col gap-4">
-                    <h2 class="font-heading text-xl font-bold text-foreground">
-                        Declaración Jurada del Receptor — V1.0
+                <nav class="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" aria-label="Declaraciones">
+                    <BaseButton type="button" variant="outline" @click="irASeccion('receptor')">
+                        Soy receptor
+                    </BaseButton>
+                    <BaseButton type="button" variant="outline" @click="irASeccion('donante')">
+                        Soy donante
+                    </BaseButton>
+                </nav>
+
+                <section id="receptor" class="flex scroll-mt-4 flex-col gap-4">
+                    <h2 class="font-heading text-lg font-bold text-foreground sm:text-xl">
+                        Declaración Jurada del Receptor
                     </h2>
                     <p class="text-foreground">
                         Mediante la aceptación de la presente Declaración Jurada, manifiesto que la información
@@ -41,24 +57,20 @@ function volver() {
                     </p>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">1. Destinatario del medicamento</h3>
-                        <p class="text-foreground">Al solicitar el medicamento deberé indicar si:</p>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">1. Destinatario del medicamento</h3>
+                        <p class="text-foreground">Al solicitar el medicamento deberé indicar:</p>
                         <ul class="list-disc space-y-1 pl-5 text-foreground">
-                            <li>el medicamento será utilizado por mí; o</li>
-                            <li>el medicamento será utilizado por otra persona.</li>
+                            <li>el motivo de la solicitud; y</li>
+                            <li>si el medicamento será utilizado por mí o por otra persona.</li>
                         </ul>
                         <p class="text-foreground">
-                            Cuando solicite el medicamento para un tercero, deberé proporcionar tanto mis datos como
-                            solicitante como los datos de la persona que será destinataria y consumirá el medicamento.
+                            Cuando solicite el medicamento para un tercero, la solicitud quedará registrada con mis datos
+                            como solicitante y deberé indicar el nombre de la persona que será destinataria y consumirá
+                            el medicamento.
                         </p>
-                        <p class="text-foreground">Entiendo que:</p>
-                        <ul class="list-disc space-y-1 pl-5 text-foreground">
-                            <li>ecofarma deberá corroborar la información proporcionada;</li>
-                            <li>la operación necesitará habilitación de ecofarma antes de continuar;</li>
-                            <li>
-                                y el donante será informado de que el medicamento solicitado será destinado a un tercero.
-                            </li>
-                        </ul>
+                        <p class="text-foreground">
+                            Entiendo que ecofarma no verifica la identidad del destinatario.
+                        </p>
                         <p class="text-foreground">
                             Declaro que los datos proporcionados sobre mí y, cuando corresponda, sobre el destinatario del
                             medicamento son verdaderos y corresponden a las personas involucradas en la operación.
@@ -66,14 +78,19 @@ function volver() {
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">2. Indicación médica o receta</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">2. Indicación médica o receta</h3>
                         <p class="text-foreground">
                             Si el medicamento se encuentra sujeto a prescripción conforme a la normativa aplicable,
                             declaro que la persona que utilizará el medicamento posee una indicación médica o receta válida
                             correspondiente a dicho medicamento.
                         </p>
                         <p class="text-foreground">
-                            Cuando el medicamento sea de venta libre, este requisito no será exigible.
+                            Cuando el medicamento requiera receta según el vademécum de ecofarma, deberé adjuntar a la
+                            solicitud una foto de la receta. Cuando sea de venta libre, este requisito no será exigible.
+                        </p>
+                        <p class="text-foreground">
+                            Comprendo que adjuntar la receta no implica que ecofarma haya verificado su autenticidad o
+                            vigencia.
                         </p>
                         <p class="text-foreground">
                             Comprendo que solicitar un medicamento mediante ecofarma no constituye una prescripción,
@@ -82,7 +99,7 @@ function volver() {
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">3. Verificación al recibir el medicamento</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">3. Verificación al recibir el medicamento</h3>
                         <p class="text-foreground">
                             Antes de aceptar definitivamente la unidad entregada, me comprometo a comprobar que:
                         </p>
@@ -99,13 +116,13 @@ function volver() {
                             </li>
                         </ul>
                         <p class="text-foreground">
-                            Si detecto alguna inconsistencia, me comprometo a no aceptar el medicamento y reportar la
-                            situación a ecofarma.
+                            Si detecto alguna inconsistencia, me comprometo a no aceptar el medicamento, no entregar mi
+                            código de retiro y cancelar la solicitud desde la plataforma.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">4. Alcance de la validación de ecofarma</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">4. Alcance de la validación de ecofarma</h3>
                         <p class="text-foreground">
                             Reconozco que ecofarma puede verificar la información digital disponible sobre el medicamento
                             y contrastarla con sus fuentes de información.
@@ -115,14 +132,14 @@ function volver() {
                             su calidad física, integridad o condiciones reales de conservación.
                         </p>
                         <p class="text-foreground">
-                            La inclusión de un medicamento dentro del dataset utilizado por ecofarma determina su
-                            elegibilidad inicial dentro de la plataforma, pero la operación permanece sujeta a las
-                            restricciones legales, sanitarias y operativas aplicables.
+                            La inclusión de un medicamento en el vademécum de ecofarma determina su elegibilidad inicial
+                            dentro de la plataforma, pero la operación permanece sujeta a las restricciones legales,
+                            sanitarias y operativas aplicables.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">5. Entrega</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">5. Entrega</h3>
                         <p class="text-foreground">
                             Comprendo que la entrega física se realiza directamente entre particulares y que ecofarma
                             actúa únicamente como plataforma intermediaria.
@@ -132,55 +149,60 @@ function volver() {
                             durante la entrega.
                         </p>
                         <p class="text-foreground">
-                            Una vez realizada la entrega deberé confirmar la recepción mediante el mecanismo dispuesto por
-                            la plataforma.
+                            La entrega se coordina con el donante a través del chat de la solicitud.
+                        </p>
+                        <p class="text-foreground">
+                            Para confirmar la recepción, entregaré al donante el código de retiro de 6 dígitos que figura
+                            en “Mis solicitudes” únicamente en el momento de la entrega y después de haber revisado el
+                            medicamento. El donante cargará ese código en la plataforma y la solicitud quedará registrada
+                            como entregada.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">6. Rechazo y reporte</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">6. Rechazo y cancelación</h3>
                         <p class="text-foreground">
-                            Si el medicamento recibido no coincide con lo publicado o presenta alguna irregularidad, podré
-                            rechazarlo y reportarlo.
+                            Si el medicamento ofrecido no coincide con lo publicado o presenta alguna irregularidad, podré
+                            rechazarlo y cancelar la solicitud desde el chat.
                         </p>
                         <p class="text-foreground">
-                            El reporte provocará la interrupción automática de la operación mientras ecofarma analiza el
-                            caso.
+                            Comprendo que tanto el donante como yo podemos cancelar una solicitud mientras la entrega no
+                            haya sido confirmada. Al cancelarse, el medicamento vuelve a quedar disponible en el catálogo
+                            mientras se encuentre vigente.
                         </p>
-                        <p class="text-foreground">Una vez resuelta la situación, ecofarma podrá:</p>
-                        <ul class="list-disc space-y-1 pl-5 text-foreground">
-                            <li>cerrar definitivamente la operación; o</li>
-                            <li>habilitar nuevamente el intercambio cuando corresponda.</li>
-                        </ul>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">7. Registro de la declaración y de la operación</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">7. Registro de la declaración y de la operación</h3>
                         <p class="text-foreground">
-                            Acepto que ecofarma conserve vinculados a esta operación, como mínimo: usuario donante,
-                            usuario receptor, identidad del destinatario cuando sea un tercero, medicamento, lote, fecha
-                            de vencimiento, fotografías, fecha y hora, versión de esta Declaración Jurada y confirmación
-                            de la entrega.
+                            Acepto que ecofarma conserve vinculados a esta operación: usuario donante, usuario receptor,
+                            nombre del destinatario cuando sea un tercero, motivo de la solicitud, receta cuando se
+                            adjunte, medicamento, lote, fecha de vencimiento, fotografías, fecha y hora de la aceptación
+                            de esta Declaración Jurada, mensajes del chat, estado de la solicitud y fecha de la entrega.
                         </p>
                         <p class="text-foreground">
-                            Declaro que he leído y comprendido la presente Declaración Jurada del Receptor V1.0 y ratifico
+                            Entiendo que, si el donante elimina una publicación que volvió a estar disponible, también se
+                            eliminan sus solicitudes canceladas y los chats asociados.
+                        </p>
+                        <p class="text-foreground">
+                            Declaro que he leído y comprendido la presente Declaración Jurada del Receptor y ratifico
                             la veracidad de la información proporcionada.
                         </p>
                     </div>
                 </section>
 
-                <section class="flex flex-col gap-4 border-t border-line pt-8">
-                    <h2 class="font-heading text-xl font-bold text-foreground">
-                        Declaración Jurada del Donante — V1.0
+                <section id="donante" class="flex scroll-mt-4 flex-col gap-4 border-t border-line pt-8">
+                    <h2 class="font-heading text-lg font-bold text-foreground sm:text-xl">
+                        Declaración Jurada del Donante
                     </h2>
                     <p class="text-foreground">
                         Mediante la aceptación de la presente Declaración Jurada, manifiesto que la información
                         proporcionada respecto del medicamento ofrecido en donación es verdadera, completa y corresponde a
-                        la unidad que será entregada.
+                        la unidad que será entregada. La acepto al registrarme y se aplica a cada medicamento que publique.
                     </p>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">1. Sobre el medicamento</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">1. Sobre el medicamento</h3>
                         <p class="text-foreground">Declaro que:</p>
                         <ul class="list-disc space-y-1 pl-5 text-foreground">
                             <li>El medicamento fue obtenido legítimamente y se encuentra legítimamente en mi poder.</li>
@@ -216,7 +238,7 @@ function volver() {
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">2. Obligación de informar cambios</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">2. Obligación de informar cambios</h3>
                         <p class="text-foreground">
                             Me comprometo a no entregar el medicamento si, después de su publicación y antes de la
                             entrega:
@@ -230,29 +252,25 @@ function volver() {
                             <li>o deja de coincidir con la información o fotografías registradas en ecofarma.</li>
                         </ul>
                         <p class="text-foreground">
-                            En cualquiera de estos casos deberé informar la situación a través de la plataforma.
+                            En cualquiera de estos casos deberé cancelar la solicitud activa, si la hubiera, informando la
+                            situación al receptor por el chat, y eliminar la publicación desde “Mis donaciones”.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">3. Solicitudes realizadas para terceros</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">3. Solicitudes realizadas para terceros</h3>
                         <p class="text-foreground">
                             Entiendo que un usuario de ecofarma puede solicitar el medicamento para otra persona.
                         </p>
-                        <p class="text-foreground">En esos casos:</p>
-                        <ul class="list-disc space-y-1 pl-5 text-foreground">
-                            <li>ecofarma deberá revisar y habilitar previamente la operación;</li>
-                            <li>seré informado de que el medicamento será destinado a un tercero;</li>
-                            <li>
-                                y no podré rechazar la donación por el solo hecho de que el destinatario final sea una
-                                persona distinta del usuario que realizó la solicitud, siempre que ecofarma haya
-                                habilitado la operación.
-                            </li>
-                        </ul>
+                        <p class="text-foreground">
+                            En esos casos, el solicitante indica el nombre del destinatario al hacer la solicitud.
+                            ecofarma no realiza una revisión previa de estas solicitudes ni verifica la identidad del
+                            destinatario.
+                        </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">4. Alcance de la validación de ecofarma</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">4. Alcance de la validación de ecofarma</h3>
                         <p class="text-foreground">
                             Reconozco que ecofarma puede verificar la información digital disponible sobre el medicamento
                             y contrastarla con sus fuentes de información.
@@ -267,15 +285,15 @@ function volver() {
                             como donante.
                         </p>
                         <p class="text-foreground">
-                            La inclusión de un medicamento dentro del dataset utilizado por ecofarma determina su
-                            elegibilidad inicial dentro de la plataforma, pero su participación permanece sujeta a las
-                            restricciones legales, sanitarias y operativas que correspondan. ecofarma podrá impedir,
-                            suspender o revisar una operación cuando resulte necesario.
+                            La inclusión de un medicamento en el vademécum de ecofarma determina su elegibilidad inicial
+                            dentro de la plataforma, pero su participación permanece sujeta a las restricciones legales,
+                            sanitarias y operativas que correspondan. ecofarma podrá impedir, suspender o revisar una
+                            operación cuando resulte necesario.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">5. Entrega</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">5. Entrega</h3>
                         <p class="text-foreground">
                             Comprendo que la entrega física del medicamento se realiza directamente entre particulares.
                         </p>
@@ -286,12 +304,18 @@ function volver() {
                         <p class="text-foreground">
                             Me comprometo a entregar exactamente la unidad registrada en la plataforma.
                         </p>
+                        <p class="text-foreground">
+                            Coordinaré la entrega a través del chat de la solicitud y, en el momento de entregar el
+                            medicamento, pediré al receptor su código de retiro de 6 dígitos y lo cargaré en la
+                            plataforma para confirmar la entrega.
+                        </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">6. Rechazo, reporte e inconsistencias</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">6. Rechazo, cancelación e inconsistencias</h3>
                         <p class="text-foreground">
-                            Comprendo que el receptor podrá rechazar y reportar el medicamento cuando la unidad entregada:
+                            Comprendo que el receptor podrá rechazar el medicamento y cancelar la solicitud cuando la
+                            unidad ofrecida:
                         </p>
                         <ul class="list-disc space-y-1 pl-5 text-foreground">
                             <li>no coincida con la publicada;</li>
@@ -301,31 +325,29 @@ function volver() {
                             <li>o incumpla cualquiera de las condiciones declaradas.</li>
                         </ul>
                         <p class="text-foreground">
-                            Ante un reporte de este tipo, la operación será interrumpida automáticamente y ecofarma podrá
-                            abrir un caso para analizar la situación.
-                        </p>
-                        <p class="text-foreground">
-                            Una vez resuelto, ecofarma podrá cerrar definitivamente la operación o habilitar nuevamente el
-                            intercambio, según corresponda.
+                            Al cancelarse la solicitud, el medicamento vuelve a quedar disponible en el catálogo mientras
+                            se encuentre vigente. Si la unidad incumple las condiciones declaradas, me comprometo a
+                            eliminar la publicación.
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <h3 class="font-heading text-lg font-bold text-foreground">7. Registro de la declaración</h3>
+                        <h3 class="font-heading text-base font-bold text-foreground sm:text-lg">7. Registro de la declaración</h3>
                         <p class="text-foreground">
-                            Acepto que ecofarma conserve vinculados a esta operación, como mínimo: usuario donante,
-                            usuario receptor, medicamento, lote, fecha de vencimiento, fotografías, fecha y hora, versión
-                            de esta Declaración Jurada y confirmación de la entrega.
+                            Acepto que ecofarma conserve la fecha y hora en que acepté esta Declaración Jurada y, vinculados
+                            a cada operación: usuario donante, usuario receptor, medicamento, lote, fecha de vencimiento,
+                            fotografías, fecha de publicación, mensajes del chat, estado de la solicitud y fecha de la
+                            entrega.
                         </p>
                         <p class="text-foreground">
-                            Declaro que he leído y comprendido la presente Declaración Jurada del Donante V1.0 y ratifico
+                            Declaro que he leído y comprendido la presente Declaración Jurada del Donante y ratifico
                             la veracidad de la información proporcionada.
                         </p>
                     </div>
                 </section>
 
                 <p class="border-t border-line pt-4 text-sm text-muted">
-                    <RouterLink :to="{ name: 'terminos' }" class="text-primary">
+                    <RouterLink :to="{ name: 'terminos' }" class="inline-flex min-h-11 items-center font-semibold text-primary">
                         Ver Términos y Condiciones
                     </RouterLink>
                 </p>
