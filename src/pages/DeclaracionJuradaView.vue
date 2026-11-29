@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router';
+import { ChevronLeft } from '@lucide/vue';
 import BaseH1 from '../components/ui/BaseH1.vue';
 
 const router = useRouter();
@@ -16,8 +17,8 @@ function volver() {
 <template>
     <main class="fondo-trama min-h-[calc(100dvh-5rem)]">
         <div class="pagina-media">
-            <button type="button" class="w-fit cursor-pointer text-primary" @click="volver">
-                Volver
+            <button type="button" class="boton-volver-circular cursor-pointer" aria-label="Volver" @click="volver">
+                <ChevronLeft :size="22" aria-hidden="true" />
             </button>
             <article class="flex flex-col gap-8 rounded-md bg-surface p-6 shadow-md sm:p-8">
                 <header class="flex flex-col gap-2">

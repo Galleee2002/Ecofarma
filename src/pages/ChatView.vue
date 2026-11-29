@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
-import { LoaderCircle, Send } from '@lucide/vue';
+import { ChevronLeft, LoaderCircle, Send } from '@lucide/vue';
 import { useRoute } from 'vue-router';
 import useAuth from '../composables/useAuth.js';
 import useMensajes from '../composables/useMensajes.js';
@@ -225,7 +225,9 @@ onMounted(() => {
 
 <template>
     <main class="pagina">
-        <RouterLink :to="{ name: 'perfil' }" class="chat-entrada enlace-volver">Volver al perfil</RouterLink>
+        <RouterLink :to="{ name: 'perfil' }" class="chat-entrada boton-volver-circular" aria-label="Volver al perfil">
+            <ChevronLeft :size="22" aria-hidden="true" />
+        </RouterLink>
 
         <BaseAlert v-if="mensajeConfirmar !== ''" variant="success" :message="mensajeConfirmar" />
         <BaseAlert v-if="mensajeCancelar !== ''" variant="success" :message="mensajeCancelar" />

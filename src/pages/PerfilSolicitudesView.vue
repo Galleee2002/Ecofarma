@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted } from 'vue';
+import { ChevronLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
@@ -55,7 +56,9 @@ onMounted(recargarSolicitudes);
     <main class="min-h-[calc(100dvh-5.5rem)] bg-background">
         <div class="pagina-media">
             <header class="perfil-entrada flex flex-col gap-1">
-                <RouterLink :to="{ name: 'perfil' }" class="enlace-volver">Volver al perfil</RouterLink>
+                <RouterLink :to="{ name: 'perfil' }" class="boton-volver-circular mb-2" aria-label="Volver al perfil">
+                    <ChevronLeft :size="22" aria-hidden="true" />
+                </RouterLink>
                 <BaseH1 class="text-balance">Mis solicitudes</BaseH1>
                 <p class="text-pretty text-muted">Seguí los pedidos que hiciste.</p>
             </header>

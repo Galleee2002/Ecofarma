@@ -144,10 +144,6 @@
         @apply text-primary;
     }
 
-    .enlace-volver {
-        @apply inline-flex min-h-11 w-fit items-center font-sans font-semibold text-primary transition duration-150 ease-out hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none;
-    }
-
     .enlace-chat {
         @apply inline-flex min-h-10 w-fit items-center justify-center rounded-md px-0 font-sans font-semibold text-primary transition duration-150 ease-out hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none;
     }

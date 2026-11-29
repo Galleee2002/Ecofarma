@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { ChevronLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
@@ -44,7 +45,9 @@ function useLoginForm(route, router, iniciarSesion, mostrarAviso) {
 <template>
     <main class="fondo-trama-login flex min-h-[calc(100dvh-5rem)] items-center justify-center px-4 py-6 sm:py-10">
         <div class="flex w-full max-w-md flex-col gap-4">
-            <RouterLink :to="{ name: 'catalogo' }" class="w-fit text-primary">Volver al catálogo</RouterLink>
+            <RouterLink :to="{ name: 'catalogo' }" class="boton-volver-circular" aria-label="Volver al catálogo">
+                <ChevronLeft :size="22" aria-hidden="true" />
+            </RouterLink>
             <BaseCard variant="surface" padding="lg" class="w-full rounded-md shadow-md">
                 <div class="flex flex-col gap-4">
                     <BaseH1>Iniciá sesión</BaseH1>

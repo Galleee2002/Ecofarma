@@ -56,7 +56,7 @@ When adding a feature that calls the backend, follow this split rather than quer
 - Loading states use `<LoadingContext :loading mensaje>`, which shows the text while loading and renders its slot afterwards.
 - Cross-component dependencies use `provide`/`inject` with `Symbol` keys from `src/constants/symbols.js`, providing functions rather than state. The success modal works this way: `App.vue` owns `useModalExito()` and pages inject `CLAVE_MODAL_EXITO`.
 - Callbacks and computed values use arrow functions; named top-level functions keep `function name()`. Build strings with template literals, not `+`.
-- Fixed Tailwind class sets go in `src/style.css` under `@layer components` (`.h1`, `.enlace-volver`, `.enlace-chat`), with `@apply`. Conditional classes are written in the template with `:class` (object or ternary), not with functions that return strings.
+- Fixed Tailwind class sets go in `src/style.css` under `@layer components` (`.h1`, `.boton-volver-circular`, `.enlace-chat`), with `@apply`. Conditional classes are written in the template with `:class` (object or ternary), not with functions that return strings.
 - Message lists are `<ol>`/`<li>`. Sections without a visible heading get a visually hidden `<h2 class="sr-only">` (ChatView).
 - Realtime channel names follow `entidad:id:tema` (the chat uses `solicitud:{id}:mensajes`).
 
