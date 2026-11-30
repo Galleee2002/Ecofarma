@@ -1,64 +1,176 @@
-# Guía de estudio: Vue en Ecofarma
+# Guía de estudio: Vue y Supabase en Ecofarma
 
-Esta guía explica, en lenguaje simple, algunas cosas de Vue que aparecen en el proyecto. Para cada tema hay una analogía de la vida real, un ejemplo chiquito y dónde lo usamos en el código.
-
-Es una primera versión: la vamos a mejorar a medida que encontremos más dudas.
+Funcionalidades de Vue y Supabase que usa Ecofarma. Cada tema: una frase y un ejemplo.
 
 ---
 
 ## Índice
 
-1. [Mini-glosario](#mini-glosario)
-2. [Cómo se pasan datos entre componentes](#como-se-pasan-datos-entre-componentes)
-   - [defineProps y modelValue](#defineprops-y-modelvalue)
-   - [defineEmits](#defineemits)
-   - [defineOptions](#defineoptions)
-3. [Datos que reaccionan solos](#datos-que-reaccionan-solos)
-   - [reactive](#reactive)
-   - [computed](#computed)
-   - [watch](#watch)
-4. [Esperar al momento justo](#esperar-al-momento-justo)
-   - [queueMicrotask](#queuemicrotask)
-   - [nextTick](#nexttick)
-   - [new Promise](#new-promise)
-5. [Avisos (warning)](#avisos-warning)
-6. [Navegación](#navegacion)
-   - [router.push con name y params](#routerpush-con-name-y-params)
-   - [window.history.length y router.back](#windowhistorylength-y-routerback)
-   - [route.query.redirect](#routequeryredirect)
-7. [Rutas: por qué /admin se escribe así](#rutas-por-que-admin-se-escribe-asi)
-8. [Para completar con el equipo](#para-completar-con-el-equipo)
+**Parte I: Vue**
+
+1. [Anatomía de un componente](#anatomia-de-un-componente)
+2. [Directivas de template](#directivas-de-template)
+3. [Cómo se pasan datos entre componentes](#como-se-pasan-datos-entre-componentes)
+4. [Slots](#slots)
+5. [Datos que reaccionan solos](#datos-que-reaccionan-solos)
+6. [Ciclo de vida](#ciclo-de-vida)
+7. [Esperar al momento justo](#esperar-al-momento-justo)
+8. [Referencias al DOM (template refs)](#referencias-al-dom-template-refs)
+9. [Componentes integrados de Vue](#componentes-integrados-de-vue)
+10. [Composables del proyecto](#composables-del-proyecto)
+11. [Navegación con vue-router](#navegacion-con-vue-router)
+12. [Accesibilidad en los componentes](#accesibilidad-en-los-componentes)
+13. [Avisos (warning)](#avisos-warning)
+
+**Parte II: Supabase**
+
+14. [Cómo está organizado el backend](#como-esta-organizado-el-backend)
+15. [El cliente y sus claves](#el-cliente-y-sus-claves)
+16. [Autenticación (Auth)](#autenticacion-auth)
+17. [Consultas a la base de datos](#consultas-a-la-base-de-datos)
+18. [Funciones RPC](#funciones-rpc)
+19. [Base de datos: tablas, triggers y funciones](#base-de-datos-tablas-triggers-y-funciones)
+20. [Seguridad por filas (RLS) y permisos](#seguridad-por-filas-rls-y-permisos)
+21. [Storage (archivos)](#storage-archivos)
+22. [Realtime (chat en vivo)](#realtime-chat-en-vivo)
+23. [Edge Functions](#edge-functions)
+24. [Configuración y entorno local](#configuracion-y-entorno-local)
 
 ---
 
-## Mini-glosario
+# Parte I: Vue
 
-- **Componente**: una pieza de la pantalla que se reutiliza, por ejemplo un botón, un campo de texto o una tarjeta de medicamento. Son archivos `.vue`.
-- **Padre e hijo**: un componente que usa a otro componente adentro. El que usa es el *padre*; el usado es el *hijo*.
-- **Ruta**: la dirección de una página (`/catalogo`, `/login`).
-- **Guard**: un control que corre *antes* de entrar a una página. Como el patovica de un boliche.
-- **DOM**: lo que el navegador dibuja en pantalla (la "versión visible" de la página).
-- **Ref**: una caja que guarda un valor y avisa cuando cambia. Para leerla o cambiarla se usa `.value`.
+## Anatomía de un componente
+
+Un archivo `.vue` junta lógica, estructura y estilos; lo declarado en `<script setup>` queda disponible en el template.
+
+```vue
+<script setup>
+const mensaje = 'Hola';
+</script>
+
+<template>
+    <p>{{ mensaje }}</p>
+</template>
+
+<style scoped>
+p { color: green; }
+</style>
+```
+
+---
+
+## Directivas de template
+
+### v-if, v-else-if y v-else
+
+Muestran u ocultan un elemento quitándolo del DOM según una condición.
+
+```vue
+<p v-if="cargando">Cargando...</p>
+<p v-else-if="error">Algo salió mal</p>
+<p v-else>Listo</p>
+```
+
+### v-for y :key
+
+Repiten un elemento por cada ítem de una lista; `:key` identifica cada uno.
+
+```vue
+<ol>
+    <li v-for="medicamento in medicamentos" :key="medicamento.id">
+        {{ medicamento.nombre_comercial }}
+    </li>
+</ol>
+```
+
+### v-show
+
+Ocultan un elemento con `display: none` sin quitarlo del DOM.
+
+```vue
+<div v-show="abierto">Contenido del desplegable</div>
+```
+
+### v-model
+
+Conectan de ida y vuelta un valor con un campo de formulario.
+
+```vue
+<input v-model="email" type="email" />
+```
+
+### v-bind y :
+
+Pasan un valor de JavaScript a un atributo, clase o estilo (`:` es el atajo).
+
+```vue
+<img :src="foto" :alt="nombre" />
+<button :disabled="enviando">Enviar</button>
+```
+
+### v-on y @
+
+Escuchan un evento y ejecutan código (`@` es el atajo).
+
+```vue
+<button @click="contador++">Sumar</button>
+<form @submit.prevent="enviar">...</form>
+```
+
+#### .prevent
+
+Evita el comportamiento por defecto del navegador (por ejemplo, recargar el formulario).
+
+```vue
+<form @submit.prevent="enviar">...</form>
+```
+
+#### .stop
+
+Evita que el evento suba a los elementos padres.
+
+```vue
+<button @click.stop="cerrar">Cerrar</button>
+```
+
+#### .esc
+
+Filtra la tecla Escape.
+
+```vue
+<div @keydown.esc="cerrarMenu">...</div>
+```
+
+#### .passive
+
+Indica que el listener no va a cancelar el scroll.
+
+```vue
+<div @touchmove.passive="alDeslizar">...</div>
+```
+
+#### .capture
+
+Escucha el evento en la fase de captura, antes que los hijos.
+
+```vue
+<form @click.capture="bloquearSiInvalido">...</form>
+```
 
 ---
 
 ## Cómo se pasan datos entre componentes
 
-### defineProps y modelValue
+### defineProps
 
-**En una frase:** `defineProps` declara qué datos *recibe* un componente desde el padre.
-
-**Analogía:** es como un formulario de pedido de una pizzería. El padre (el local) te entrega el pedido escrito en el papel. Vos no lo inventás: lo recibís ya armado.
-
-**Para qué sirve:** que un mismo componente (por ejemplo, un campo de texto) sirva para muchos lugares, cambiando el dato que le llega.
-
-**Ejemplo mínimo:**
+Declaran qué datos recibe un componente desde el padre.
 
 ```vue
-<!-- MiCampo.vue (el hijo) -->
 <script setup>
 const props = defineProps({
     titulo: String,
+    obligatorio: { type: String, required: true },
 });
 </script>
 
@@ -67,39 +179,11 @@ const props = defineProps({
 </template>
 ```
 
-```vue
-<!-- Padre -->
-<MiCampo titulo="Hola" />
-```
-
-**`modelValue`** es un nombre especial. Es el dato que viaja cuando usás `v-model`.
-
-**Analogía de v-model:** es un pedido con ida y vuelta. El padre te manda el valor actual (`modelValue`). Si lo querés cambiar, no lo tocás directamente: le avisás al padre con un mensaje (eso lo hace `defineEmits`, ver la siguiente sección).
-
-Cuando escribís `<BaseInput v-model="email" />`, Vue hace por dentro esto:
-
-```vue
-<BaseInput :modelValue="email" @update:modelValue="email = $event" />
-```
-
-**Dónde lo usamos en Ecofarma:**
-- `src/components/ui/BaseInput.vue:11`: recibe `modelValue` y otras props (`label`, `error`, `placeholder`).
-- `src/pages/LoginView.vue:56` y `:65`: `v-model="email"` y `v-model="password"`.
-
-**Ojo con esto:** no cambies `props.modelValue` directamente dentro del hijo. Es del padre. Para cambiarlo, se emite un evento.
-
----
-
 ### defineEmits
 
-**En una frase:** `defineEmits` declara qué *avisos* puede mandar un componente hacia su padre.
-
-**Analogía:** es como el timbre de un departamento. El hijo no entra a la casa del padre a cambiar nada; toca el timbre con un mensaje ("cerrame la alerta", "cambiá este valor") y el padre decide qué hacer.
-
-**Ejemplo mínimo:**
+Declaran qué avisos puede mandar un componente a su padre.
 
 ```vue
-<!-- Hijo -->
 <script setup>
 const emit = defineEmits(['close']);
 </script>
@@ -109,105 +193,132 @@ const emit = defineEmits(['close']);
 </template>
 ```
 
-```vue
-<!-- Padre -->
-<Alerta @close="ocultarAlerta" />
-```
-
-**Dónde lo usamos en Ecofarma:**
-- `src/components/ui/BaseAlert.vue:29` y `BaseToast.vue:29`: emiten `close` cuando el usuario toca la X.
-- `src/components/ui/BaseInput.vue:54`: emite `update:modelValue` para que `v-model` funcione (es el "timbre" del que hablamos antes).
-- `src/components/layout/HeaderInicio.vue:14`: emite `buscar` y `update:modelValue`.
-
-**Ojo con esto:** el nombre `update:modelValue` no es casual. Vue lo reconoce y, por eso, `v-model` puede actualizar el valor del padre.
-
----
-
 ### defineOptions
 
-**En una frase:** `defineOptions` le pone al componente datos de "identificación" o reglas que `defineProps` no cubre: su nombre, y cómo recibe atributos sueltos.
-
-**Analogía:** es como el DNI del componente. Tiene un nombre con el que lo reconocen las demás partes del sistema, y también tiene reglas de cómo recibe cosas extra que le llegan de afuera.
-
-**Ejemplo mínimo:**
+Agregan opciones al componente, como su `name` o `inheritAttrs`.
 
 ```vue
 <script setup>
 defineOptions({
     name: 'DonarView',
+    inheritAttrs: false,
 });
 </script>
 ```
 
-**Por qué sirve el `name`:** en `src/App.vue:16` hay una lista de nombres: `['RegistroView', 'DonarView', 'MedicamentoDetalleView']`. `KeepAlive` usa esos nombres para saber qué páginas guardar en memoria. Así, si escribiste un formulario en Donar y cambiaste de página, el borrador no se pierde. Por eso `DonarView` tiene `defineOptions({ name: 'DonarView' })` en `src/pages/DonarView.vue:19-21`.
+### $attrs, useAttrs y useSlots
 
-**Otro uso: `inheritAttrs: false`.** En `src/components/ui/BaseInput.vue:7-9`.
+Acceden a atributos y slots que el padre pasó sin declararlos como props.
 
-Por defecto, si le pasás una clase o un atributo a un componente (por ejemplo `<BaseInput class="mt-4" />`), Vue lo pone en el elemento de más afuera. Con `inheritAttrs: false`, el componente decide dónde va: en este caso, al `<input>` interno, y no a la caja que lo envuelve.
+```vue
+<script setup>
+defineOptions({ inheritAttrs: false });
+</script>
 
-**Analogía:** es como un paquete con una etiqueta "para el departamento 3B". Sin la regla, el portero lo deja en la entrada. Con la regla, el paquete va directo al departamento que corresponde.
+<template>
+    <input v-bind="$attrs" />
+</template>
+```
 
-**Ojo con esto:** `defineOptions` no es obligatorio. Sirve para casos especiales (nombre o atributos).
+### provide e inject
+
+Comparten un valor con cualquier descendiente sin pasarlo por cada nivel.
+
+```js
+// App.vue
+provide(CLAVE_MODAL_EXITO, { mostrar });
+
+// Página hija
+const modalExito = inject(CLAVE_MODAL_EXITO);
+modalExito.mostrar('Donación enviada');
+```
+
+---
+
+## Slots
+
+Un slot es un hueco que el padre rellena con contenido propio.
+
+### Slot por defecto
+
+Recibe el contenido entre las etiquetas del componente.
+
+```vue
+<!-- Hijo -->
+<button><slot /></button>
+
+<!-- Padre -->
+<BaseButton>Guardar</BaseButton>
+```
+
+### Slot con fallback
+
+Muestra un texto de respaldo si el padre no pasa contenido.
+
+```vue
+<slot>Sin etiqueta</slot>
+```
+
+### Slot nombrado
+
+Usa un nombre para varios huecos distintos.
+
+```vue
+<!-- Hijo -->
+<slot name="header" />
+
+<!-- Padre -->
+<template #header>
+    <h2>Título</h2>
+</template>
+```
+
+### Slot con scope
+
+Pasa datos del hijo al contenido que el padre inserta.
+
+```vue
+<!-- Hijo -->
+<slot name="acciones" :cerrar="cerrar" />
+
+<!-- Padre -->
+<template #acciones="{ cerrar }">
+    <BaseButton @click="cerrar">Entendido</BaseButton>
+</template>
+```
 
 ---
 
 ## Datos que reaccionan solos
 
-### reactive
+### ref y reactive
 
-**En una frase:** `reactive` crea un objeto cuyos campos Vue vigila. Si cambia alguno, la pantalla se actualiza.
-
-**Analogía:** `ref` es una caja con *un* papel adentro: para leerlo tenés que abrir la caja (`.value`). `reactive` es una carpeta con *varias* hojas: Vue mira cada hoja, y cuando alguna cambia, se entera.
-
-**Ejemplo mínimo:**
+Crean valores que Vue vigila; cuando cambian, la pantalla se actualiza.
 
 ```js
-import { reactive } from 'vue';
+import { ref, reactive } from 'vue';
+
+const cantidad = ref(0);
+cantidad.value++;
 
 const imagenesRotas = reactive({});
-
-imagenesRotas['abc'] = true; // Vue se entera y redibuja lo que dependa de esto
+imagenesRotas['abc'] = true;
 ```
-
-**Dónde lo usamos en Ecofarma:** `src/components/layout/LugaresAdheridos.vue:19` (`imagenesRotas`). Cuando la foto de un lugar no carga, se marca con `imagenesRotas[id] = true` (línea 22). Después, la función de la línea 26 pregunta si esa imagen está rota para mostrar un plan B.
-
-**Ojo con esto:** con `reactive` no se usa `.value`. Con `ref` sí. Si mezclás los dos, la pantalla no se actualiza y es difícil de encontrar el error.
-
----
 
 ### computed
 
-**En una frase:** `computed` es un valor que se calcula solo, a partir de otros datos, y se vuelve a calcular cuando esos datos cambian.
-
-**Analogía:** es como la cuenta de un restaurante con el 21% de IVA. Si cambiás el precio de un plato, el total se recalcula solo. No tenés que volver a sumar a mano.
-
-**Ejemplo mínimo:**
+Calculan un valor a partir de otros datos y se recalculan cuando esos datos cambian.
 
 ```js
 import { ref, computed } from 'vue';
 
 const precio = ref(100);
 const precioConIva = computed(() => precio.value * 1.21);
-
-precio.value = 200; // precioConIva.value ahora vale 242
 ```
-
-**Dónde lo usamos en Ecofarma:** `src/components/ui/BaseInput.vue:60-84`. Ahí hay varios `computed` que se van armando uno sobre otro:
-- `idInput`: decide qué `id` usar.
-- `idError` y `idHint`: se construyen a partir de `idInput`.
-- `mensajeError` y `tieneError`: deciden si mostrar un error.
-
-**Ojo con esto:** un `computed` no se llama con paréntesis en el template. Se escribe `{{ tieneError }}`, no `{{ tieneError() }}`. Dentro del `<script>` sí se usa `.value`.
-
----
 
 ### watch
 
-**En una frase:** `watch` vigila un dato y ejecuta una acción cada vez que cambia.
-
-**Analogía:** es como un vigilante en una puerta. No hace nada hasta que alguien pasa; cuando pasa, reacciona (anota la hora, avisa al encargado).
-
-**Ejemplo mínimo:**
+Observan un valor y ejecutan una acción cada vez que cambia.
 
 ```js
 import { ref, watch } from 'vue';
@@ -219,25 +330,78 @@ watch(cantidad, (nuevo, viejo) => {
 });
 ```
 
-**Dónde lo usamos en Ecofarma:**
-- `src/components/layout/BaseNavbar.vue:24-31`: vigila la ruta actual (`ruta.fullPath`). Cuando cambia de página, cierra el menú móvil. Así, si el usuario tocó un link, el menú se cierra solo.
-- `src/pages/ChatView.vue:100-113`: vigila la cantidad de mensajes. Cuando llega uno nuevo, baja el scroll hasta el final.
+### Estado compartido fuera de un componente
 
-**Ojo con esto:** `watch` *reacciona* a un cambio; `computed` *calcula* un valor. Si lo que querés es un valor derivado, usá `computed`. Si lo que querés es una acción (llamar a una función, scrollear, navegar), usá `watch`.
+Variables a nivel de módulo que todos los importadores comparten.
+
+```js
+// useAuth.js
+const sesion = ref(null);
+
+export default function useAuth() {
+    return { sesion };
+}
+```
+
+---
+
+## Ciclo de vida
+
+### onMounted
+
+Corren cuando el componente ya está en el DOM.
+
+```js
+import { onMounted } from 'vue';
+
+onMounted(() => {
+    cargarMedicamentos();
+});
+```
+
+### onBeforeUnmount
+
+Corren justo antes de destruir el componente, para cancelar o limpiar.
+
+```js
+import { onBeforeUnmount } from 'vue';
+
+onBeforeUnmount(() => {
+    URL.revokeObjectURL(previewUrl);
+});
+```
+
+### onUnmounted
+
+Corren después de destruir el componente, para quitar suscripciones.
+
+```js
+import { onUnmounted } from 'vue';
+
+onUnmounted(() => {
+    cancelarSuscripcion();
+});
+```
 
 ---
 
 ## Esperar al momento justo
 
-Vue no actualiza la pantalla al instante: junta varios cambios y los dibuja de una vez. Estas herramientas sirven para decir "hacelo cuando ya esté todo listo".
+### nextTick
+
+Esperan a que Vue termine de dibujar los cambios y después ejecutan el código.
+
+```js
+import { nextTick } from 'vue';
+
+mensajes.value.push(nuevo);
+await nextTick();
+hilo.value.scrollTop = hilo.value.scrollHeight;
+```
 
 ### queueMicrotask
 
-**En una frase:** `queueMicrotask` programa una tarea para que corra apenas termine el código actual, antes de que el navegador dibuje.
-
-**Analogía:** es como dejar una nota en la mesada que dice "cuando termines de cocinar, lavá los platos". No lo hacés ahora, pero tampoco esperás a la próxima comida.
-
-**Ejemplo mínimo:**
+Programan una tarea para apenas termine el código actual, antes de que el navegador dibuje.
 
 ```js
 console.log('1');
@@ -246,219 +410,770 @@ console.log('2');
 // imprime: 1, 2, 3
 ```
 
-El `3` va al final, aunque esté escrito en el medio.
-
-**Dónde lo usamos en Ecofarma:** `src/components/layout/BaseNavbar.vue:37-44`, en la función `cerrarMenu`. Se usa para cerrar el menú un poquito después de que termina el clic que lo disparó, para que ese mismo clic no choque con el cierre.
-
-**Ojo con esto:** en el día a día es raro necesitarlo. Si ves uno, es un ajuste fino; no hace falta entenderlo al detalle para usar el componente.
-
----
-
-### nextTick
-
-**En una frase:** `nextTick` espera a que Vue termine de aplicar los cambios en pantalla, y recién ahí ejecuta tu código.
-
-**Analogía:** es como esperar a que el mozo termine de servir la mesa antes de revisar si el plato quedó bien. Si mirás antes, todavía no está.
-
-**Ejemplo mínimo:**
-
-```js
-import { nextTick } from 'vue';
-
-mensajes.value.push(nuevo);      // agregás un mensaje a la lista
-await nextTick();                // esperás a que aparezca en pantalla
-hilo.value.scrollTop = hilo.value.scrollHeight; // ahora sí, bajás el scroll
-```
-
-**Dónde lo usamos en Ecofarma:**
-- `src/pages/ChatView.vue:87`: después de agregar un mensaje, espera a que aparezca y baja el scroll.
-- `src/components/ui/BaseModal.vue:300` y `:312`: espera a que el modal aparezca antes de mover el foco adentro.
-- `src/components/layout/UserMenu.vue:48`: al abrir el menú, espera a que se dibuje antes de poner el foco en sus opciones.
-
-**Ojo con esto:** si tocás el DOM justo después de cambiar un dato, muchas veces todavía no se actualizó. `nextTick` evita ese problema.
-
----
-
 ### new Promise
 
-**En una frase:** una promesa (`Promise`) es un "ticket" de algo que va a pasar más tarde. Cuando eso pasa, el ticket se "resuelve" y avisa.
-
-**Analogía:** es el número de turno en una pizzería. No tenés la pizza todavía, pero tenés el comprobante. Cuando la cocina termina, la llaman y podés retirarla. `await` es quedarte sentado esperando el llamado.
-
-**Ejemplo mínimo:**
+Representan un valor que llegará más tarde; `await` espera a que se resuelva.
 
 ```js
 const listo = new Promise((resolver) => {
     setTimeout(() => resolver('datos cargados'), 1000);
 });
 
-const resultado = await listo; // espera 1 segundo y recién después sigue
+const resultado = await listo;
 ```
 
-`resolver` es la función que llamás cuando "la pizza está lista".
+---
 
-**Dónde lo usamos en Ecofarma:** `src/composables/useAuth.js:19-36`.
-- `sesionInicial`: se resuelve cuando ya sabemos si hay usuario logueado.
-- `perfilListo`: se resuelve cuando ya cargamos los datos del perfil (si es admin, por ejemplo).
+## Referencias al DOM (template refs)
 
-Después, el guard de rutas (`src/router/router.js:138` y `:149`) hace `await` de estas promesas. Así no decide si deja pasar a una página antes de saber quién es el usuario.
+Obtienen el elemento real del DOM (o el componente) desde el script.
 
-**Ojo con esto:** si una promesa nunca se resuelve, el `await` queda esperando para siempre. Por eso en `useAuth.js` hay funciones que vuelven a crear la promesa (`resetearEsperaPerfil`) cuando cambia la sesión.
+```vue
+<template>
+    <div ref="hilo">...</div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const hilo = ref(null);
+</script>
+```
 
 ---
 
-## Avisos (warning)
+## Componentes integrados de Vue
 
-**En una frase:** un *warning* es un aviso que **no frena** la aplicación. Algo podría estar mal, pero el programa sigue.
+### component :is
 
-**Analogía:** es la luz amarilla del semáforo. Te avisa "ojo, algo pasa", pero podés seguir. El error es la luz roja: te frena.
+Dibujan un componente elegido en tiempo de ejecución.
 
-En Ecofarma aparecen en dos lugares distintos:
+```vue
+<component :is="iconoActual" />
+```
 
-1. **Aviso para desarrolladores (consola).** `src/lib/env.js:9`: si falta una variable de entorno en desarrollo, se escribe un `console.warn` en la consola del navegador. Solo lo ve quien programa.
+### KeepAlive
 
-   ```js
-   console.warn(`Falta la variable de entorno ${nombre}`);
-   ```
+Guardan en memoria componentes ocultos para no perder su estado al cambiar de página.
 
-2. **Aviso para el usuario (pantalla).** `src/router/router.js:156`: si alguien sin permisos intenta entrar al panel de admin, aparece un mensaje amarillo en pantalla (`'advertencia'`) que dice "Esta sección es solo para administradores."
+```vue
+<KeepAlive :include="['DonarView', 'RegistroView']">
+    <component :is="Component" />
+</KeepAlive>
+```
 
-Vue también muestra sus propios warnings en la consola cuando algo se usa mal (por ejemplo, un componente que espera una prop y no la recibe). Si ves `[Vue warn]` en la consola, es un aviso de ese tipo.
+### Transition y TransitionGroup
 
-**Ojo con esto:** un warning no es un bug que rompe la página, pero conviene leerlo: muchas veces explica por qué algo no funciona.
+Animan la entrada y salida de un elemento o de una lista.
+
+```vue
+<Transition name="modal">
+    <div v-if="abierto">...</div>
+</Transition>
+```
+
+### Teleport
+
+Dibujan el contenido en otro lugar del DOM sin cambiar su lugar en el código.
+
+```vue
+<Teleport to="body">
+    <div class="modal">...</div>
+</Teleport>
+```
 
 ---
 
-## Navegación
+## Composables del proyecto
 
-### router.push con name y params
+Un composable es una función `useAlgo()` que reúne estado y lógica reactiva reutilizable.
 
-**En una frase:** `router.push` te lleva a otra página. Con `name` la nombrás por su nombre; con `params` le pasás datos que van dentro de la dirección.
+### useAuth
 
-**Analogía:** es como decirle al taxista "llevame a la sucursal Centro" (name) en vez de darle la dirección completa a mano. Y si la sucursal necesita un número (el `:id`), lo pasás en `params`.
-
-**Ejemplo mínimo:**
+Manejan la sesión, el perfil y las promesas de espera globales.
 
 ```js
+const { sesion, perfil, esperarSesionInicial } = useAuth();
+```
+
+### useToast
+
+Muestran una cola de notificaciones en pantalla.
+
+```js
+const { mostrarToast } = useToast();
+mostrarToast({ tipo: 'exito', mensaje: 'Listo' });
+```
+
+### useModalExito
+
+Controlan el modal de éxito provisto desde `App.vue`.
+
+```js
+const modalExito = inject(CLAVE_MODAL_EXITO);
+modalExito.mostrar('Donación enviada');
+```
+
+### useMedicamentos, useSolicitudes, useDonaciones, useVademecum, usePerfil, useMensajes
+
+Cargan y modifican datos del dominio llamando a los servicios.
+
+```js
+const { medicamentos, cargando, cargarMedicamentos } = useMedicamentos();
+```
+
+### useGeoref
+
+Buscan provincias y localidades; cancelan pedidos al desmontar.
+
+```js
+const { localidades, buscarLocalidades } = useGeoref();
+```
+
+### usePaginacion
+
+Paginán una lista y reinician la página al cambiar un filtro.
+
+```js
+const { paginaActual, irAPagina } = usePaginacion(listaFiltrada);
+```
+
+---
+
+## Navegación con vue-router
+
+vue-router cambia la página según la dirección del navegador sin recargar la app.
+
+### Rutas, name y params
+
+Definen una página y sus parámetros dinámicos.
+
+```js
+{ path: '/medicamento/:id', name: 'medicamento-detalle', component: ... }
+
 router.push({ name: 'medicamento-detalle', params: { id: 7 } });
-// equivale a ir a /medicamento/7
 ```
 
-La ruta en `src/router/router.js:21` es `path: '/medicamento/:id'`. Ese `:id` es el hueco que `params` rellena.
+### Lazy loading
 
-**Dónde lo usamos en Ecofarma:** `src/components/medicamentos/MedicamentoCard.vue:49` y `:53`.
-
-**Ojo con esto:** si usás `params`, tenés que usar `name`. Con `path` los `params` se ignoran. Por eso en el proyecto se ve `{ name: ... , params: ... }` y no `{ path: '/medicamento/' + id }`. Esta última forma funciona, pero hay que armar el texto a mano y es más fácil equivocarse.
-
----
-
-### window.history.length y router.back
-
-**En una frase:** `window.history.length` dice cuántas páginas hay guardadas en el historial del navegador (el botón "atrás"). `router.back()` vuelve a la página anterior.
-
-**Analogía:** es como una pila de platos. Si hay platos en la pila, sacás el de arriba y volvés al anterior. Si la pila está vacía, no hay a qué volver, así que vas a un lugar seguro conocido.
-
-**Dónde lo usamos en Ecofarma:** `src/pages/DeclaracionJuradaView.vue:7-13`:
+Cargan el código de la página solo cuando alguien entra.
 
 ```js
-function volver() {
-    if (window.history.length > 1) {
-        router.back();        // hay páginas anteriores: volvemos
-        return;
-    }
-    router.push({ name: 'recibir' }); // llegaron directo al link: vamos a un lugar conocido
+{ path: '/catalogo', component: () => import('../pages/CatalogoView.vue') }
+```
+
+### meta
+
+Etiquetan una ruta con datos que el guard lee.
+
+```js
+{ path: '/perfil', meta: { requiereSesion: true } }
+```
+
+### children
+
+Anidan rutas bajo un layout padre con su propio `<RouterView>`.
+
+```js
+{
+    path: '/admin',
+    component: AdminLayout,
+    children: [
+        { path: 'donaciones', name: 'admin-donaciones', component: ... },
+    ],
 }
 ```
 
-**Ojo con esto:** `history.length` cuenta *todas* las páginas de la pestaña, también las de otros sitios. Si alguien llegó desde Google, `router.back()` lo devuelve a Google. Es un atajo simple; para una app más grande se usa una lógica más precisa.
+### Guard global: router.beforeEach
 
----
+Ejecutan una función antes de cada navegación para dejar pasar o redirigir.
+
+```js
+router.beforeEach(async (to) => {
+    await esperarSesionInicial();
+    if (to.meta.requiereSesion && sesion.value === null) {
+        return { name: 'login', query: { redirect: to.fullPath } };
+    }
+});
+```
+
+### useRoute
+
+Leen la ruta actual (params, query, name).
+
+```js
+const route = useRoute();
+const id = route.params.id;
+```
+
+### useRouter
+
+Navegan desde el script.
+
+```js
+const router = useRouter();
+router.push({ name: 'catalogo' });
+```
+
+### RouterLink
+
+Crean un enlace de navegación en el template.
+
+```vue
+<RouterLink :to="{ name: 'medicamento-detalle', params: { id } }">
+    Ver detalle
+</RouterLink>
+```
 
 ### route.query.redirect
 
-**En una frase:** es un dato que viaja en la dirección (después del `?`) para recordar a dónde querías ir antes de loguearte.
-
-**Analogía:** es un post-it que dice "cuando vuelvas, seguí acá". Si pusiste el post-it, el que te atiende lo lee y te manda a esa página. Pero solo si la dirección es de esta casa: no te manda a otro edificio.
-
-**Ejemplo de dirección:** `/login?redirect=/perfil/donaciones`
-
-**Dónde lo usamos en Ecofarma:**
-1. El guard de rutas (`src/router/router.js:141`) manda al login agregando el `redirect` si la persona no está logueada.
-2. `src/pages/LoginView.vue:28-33` lo lee después de loguearse:
+Recuerdan a dónde ir después del login.
 
 ```js
 const destino = route.query.redirect;
 if (typeof destino === 'string' && destino.startsWith('/')) {
     router.push(destino);
-} else {
-    router.push({ name: 'catalogo' });
 }
 ```
 
-3. `src/pages/SolicitarMedicamentoView.vue:108` hace lo mismo cuando alguien intenta pedir un medicamento sin sesión.
-
-**Ojo con esto:** el chequeo `startsWith('/')` es importante. Sin él, alguien podría armar un link `?redirect=https://sitio-falso.com` y, después de loguearse, la persona terminaría en un sitio ajeno. Solo se acepta una dirección que empieza con `/` (es decir, interna a la app).
-
 ---
 
-## Rutas: por qué /admin se escribe así
+## Accesibilidad en los componentes
 
-Este es el bloque de `src/router/router.js:94-119`:
+Hacen la app usable con teclado y lectores de pantalla mediante `role`, `aria-*` y elementos nativos.
 
-```js
-{
-    path: '/admin',
-    component: () => import('../pages/AdminLayout.vue'),
-    meta: { requiereSesion: true, requiereAdmin: true },
-    children: [
-        { path: '', redirect: { name: 'admin-donaciones' } },
-        { path: 'donaciones', name: 'admin-donaciones', component: () => import('../pages/AdminDonacionesView.vue') },
-        { path: 'vademecum', name: 'admin-vademecum', component: () => import('../pages/AdminVademecumView.vue') },
-        { path: 'usuarios', name: 'admin-usuarios', component: () => import('../pages/AdminUsuariosView.vue') },
-    ],
-},
+```vue
+<dialog ref="nodoDialogo" :role="rolDialogo" aria-labelledby="titulo-modal">
+    <h2 id="titulo-modal">Confirmar</h2>
+</dialog>
 ```
 
-Lo vamos a leer pieza por pieza.
+---
 
-### `component: () => import(...)`: carga "perezosa"
+## Avisos (warning)
 
-**Analogía:** es como pedir un libro a la biblioteca solo cuando lo vas a leer, en lugar de cargar toda la biblioteca en tu casa al entrar al edificio.
+Avisan algo que podría estar mal sin frenar la aplicación.
 
-Con `() => import(...)` el navegador descarga el código de la página recién cuando alguien entra. Así la primera carga de la app es más liviana. Todas las rutas del archivo usan este mismo patrón.
-
-### `meta`: las etiquetas del paquete
-
-**Analogía:** son stickers que pegás en un paquete: "frágil", "pesado", "no abrir sin firma". `meta` no hace nada por sí solo. Es el cartero (el guard `router.beforeEach` de `router.js:136`) el que lee la etiqueta y decide si entrega el paquete o lo frena.
-
-- `requiereSesion: true`: hay que estar logueado.
-- `requiereAdmin: true`: además hay que ser admin.
-
-Por eso `meta` no aparece en el código de las páginas: vive en la ruta, y el guard se encarga.
-
-### `children`: el marco y lo que va adentro
-
-**Analogía:** es como una hoja con membrete. El membrete (la barra lateral, el título del panel) queda fijo. Lo que cambia es el texto del medio. En el código, `AdminLayout` es el membrete y tiene un `<RouterView>` (en `src/pages/AdminLayout.vue:117`) en el medio, donde se dibuja cada subpágina (donaciones, vademécum, usuarios).
-
-### `path: ''` con `redirect`
-
-**Analogía:** si alguien llega a la recepción del edificio sin decir a qué piso va, lo mandás al piso más usado.
-
-Entonces `/admin` (sin nada más) se redirige a `/admin/donaciones`.
-
-### Por qué la ruta padre no tiene `name`
-
-**Analogía:** el membrete no es una página en sí: es el marco de varias. Nadie "va a ir al membrete"; van a una de sus hojas. Por eso la ruta padre no necesita nombre, y las páginas hijas sí (`admin-donaciones`, `admin-vademecum`, `admin-usuarios`), porque es con esos nombres que hacemos `router.push`.
+```js
+console.warn(`Falta la variable de entorno ${nombre}`);
+```
 
 ---
 
-## Para completar con el equipo
+# Parte II: Supabase
 
-Temas que todavía no están en la guía y que conviene agregar en la próxima versión:
+## Cómo está organizado el backend
 
-- [ ] Cómo funciona `v-model` con varios campos a la vez.
-- [ ] `provide` / `inject` (la clase de `CLAVE_MODAL_EXITO`).
-- [ ] `KeepAlive` en detalle (qué guarda y cuándo se borra).
-- [ ] Props con valores por defecto y validación (`type`, `default`).
-- [ ] Supabase: qué es el cliente, RLS (quién puede leer o escribir cada fila), Storage (fotos y recetas), Realtime (el chat) y las funciones de borde (`supabase/functions`).
-- [ ] Por qué `crear-solicitud` y otras funciones usan una clave de servicio y el frontend no.
+El componente llama al composable, el composable al servicio, y solo el servicio habla con Supabase.
+
+```js
+// página
+const { cargarMedicamentos } = useMedicamentos();
+
+// composable → servicio
+const { data, error } = await listarMedicamentos();
+
+// servicio
+const { data, error } = await supabase.from('medicamentos').select('*');
+```
+
+---
+
+## El cliente y sus claves
+
+El cliente abre la conexión con Supabase una sola vez usando la URL y la clave pública.
+
+```js
+import { createClient } from '@supabase/supabase-js';
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+```
+
+---
+
+## Autenticación (Auth)
+
+Supabase Auth maneja registro, login y sesión; con sesión, cada pedido lleva un token.
+
+### Registro: signUp
+
+Crean un usuario con email, contraseña y metadatos.
+
+```js
+await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { name, dni, telefono, provincia } },
+});
+```
+
+### Login: signInWithPassword
+
+Inician sesión con email y contraseña.
+
+```js
+await supabase.auth.signInWithPassword({ email, password });
+```
+
+### Logout: signOut
+
+Cierran la sesión actual.
+
+```js
+await supabase.auth.signOut();
+```
+
+### onAuthStateChange
+
+Avisan cada vez que cambia la sesión.
+
+```js
+supabase.auth.onAuthStateChange((evento, sesion) => {
+    if (evento === 'INITIAL_SESSION') {
+        // la sesión inicial ya se conoce
+    }
+});
+```
+
+### JWT y bearer token
+
+Identifican al usuario en el encabezado `Authorization`.
+
+```js
+const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+const { data: { user } } = await supabase.auth.getUser(token);
+```
+
+---
+
+## Consultas a la base de datos
+
+`supabase.from('tabla')` arma una consulta encadenando métodos y siempre devuelve `{ data, error }`.
+
+### select
+
+Leen columnas de una tabla.
+
+```js
+const { data, error } = await supabase
+    .from('medicamentos')
+    .select('id, nombre_comercial')
+    .eq('estado', 'disponible');
+```
+
+### select con relaciones
+
+Traen datos de otra tabla en la misma consulta.
+
+```js
+await supabase
+    .from('solicitudes')
+    .select('*, medicamentos(nombre_comercial, principio_activo)');
+```
+
+### insert
+
+Agregan filas.
+
+```js
+await supabase.from('solicitud_mensajes').insert({ solicitud_id, cuerpo }).select().single();
+```
+
+### update
+
+Modifican filas.
+
+```js
+await supabase.from('profiles').update({ telefono }).eq('id', userId);
+```
+
+### eq, in, gte, order
+
+Filtran y ordenan resultados.
+
+```js
+.await supabase
+    .from('medicamentos')
+    .select('*')
+    .eq('estado', 'disponible')
+    .in('user_id', ids)
+    .gte('fecha_vencimiento', hoy)
+    .order('created_at', { ascending: false });
+```
+
+### single
+
+Esperan exactamente una fila; 0 o más de 1 dan error.
+
+```js
+await supabase.from('profiles').select('*').eq('id', userId).single();
+```
+
+### maybeSingle
+
+Aceptan 0 o 1 fila; si no hay ninguna, `data` es `null`.
+
+```js
+await supabase.from('medicamentos').select('*').eq('id', id).maybeSingle();
+```
+
+### limit
+
+Traen como máximo `n` filas.
+
+```js
+await supabase.from('medicamentos_habilitados').select('*').limit(1);
+```
+
+---
+
+## Funciones RPC
+
+Llaman a una función SQL desde el cliente con `supabase.rpc`.
+
+```js
+const { data, error } = await supabase.rpc('obtener_codigo_confirmacion', {
+    p_solicitud_id: solicitudId,
+});
+```
+
+### participantes_solicitud
+
+Devuelven id y nombre del donante y del receptor.
+
+```js
+await supabase.rpc('participantes_solicitud', { p_solicitud_id: id });
+```
+
+### obtener_codigo_confirmacion
+
+Devuelven el código de 6 dígitos solo al receptor.
+
+```js
+await supabase.rpc('obtener_codigo_confirmacion', { p_solicitud_id: id });
+```
+
+### eliminar_donacion
+
+Borran la donación (y solicitudes canceladas) y devuelven las URLs de las fotos.
+
+```js
+await supabase.rpc('eliminar_donacion', { p_medicamento_id: id });
+```
+
+---
+
+## Base de datos: tablas, triggers y funciones
+
+### Tablas principales
+
+Guardan perfiles, vademécum, donaciones, solicitudes y mensajes del chat.
+
+```sql
+create table public.medicamentos (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid references public.profiles(id),
+    estado varchar not null
+);
+```
+
+### PRIMARY KEY y FOREIGN KEY
+
+Identifican cada fila y obligan a que el valor exista en otra tabla.
+
+```sql
+user_id uuid references public.profiles(id) on delete cascade
+```
+
+### UNIQUE, CHECK, NOT NULL y DEFAULT
+
+Restringen valores repetidos, condiciones, obligatoriedad y valores por defecto.
+
+```sql
+dni varchar unique not null,
+estado varchar check (estado in ('disponible', 'reservado', 'entregado')),
+rol varchar default 'user'
+```
+
+### Índices
+
+Aceleran búsquedas sobre columnas usadas en filtros.
+
+```sql
+create index medicamentos_busqueda_idx
+    on public.medicamentos (principio_activo, concentracion, forma_farmaceutica);
+```
+
+### Triggers
+
+Ejecutan código SQL al insertar, actualizar o borrar una fila.
+
+```sql
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_user();
+```
+
+### Funciones de base de datos (plpgsql)
+
+Corren lógica dentro de Postgres; con `security definer` usan los permisos del creador.
+
+```sql
+create or replace function public.es_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select exists (
+        select 1 from public.profiles
+        where id = (select auth.uid()) and rol = 'admin'
+    );
+$$;
+```
+
+### Máquinas de estado
+
+Limitan los cambios de `estado` según reglas de negocio.
+
+```
+medicamentos: disponible → reservado → entregado
+solicitudes: pendiente_coordinacion → en_camino → completado
+```
+
+---
+
+## Seguridad por filas (RLS) y permisos
+
+RLS decide, fila por fila, qué puede leer o escribir cada usuario.
+
+### using y with check
+
+`using` filtra lecturas; `with check` valida escrituras.
+
+```sql
+create policy "Catálogo público" on public.medicamentos
+    for select to anon, authenticated
+    using (estado = 'disponible' and fecha_vencimiento >= current_date);
+```
+
+### auth.uid()
+
+Devuelven el id del usuario del token JWT.
+
+```sql
+using (id = (select auth.uid()))
+```
+
+### Helpers security definer
+
+Evitan bucles entre políticas que se consultan entre sí.
+
+```sql
+create policy "Participantes ven mensajes" on public.solicitud_mensajes
+    for select to authenticated
+    using (public.es_participante(solicitud_id));
+```
+
+### Grants
+
+Dan o quitan permisos de tabla o de columna, aparte de RLS.
+
+```sql
+revoke update on public.profiles from anon, authenticated;
+grant update (telefono, direccion, localidad) on public.profiles to authenticated;
+```
+
+---
+
+## Storage (archivos)
+
+Guardan archivos en buckets públicos o privados.
+
+### Bucket público (fotos-envases)
+
+Exponen las fotos de envases con URL pública.
+
+```js
+const { data } = await supabase.storage
+    .from('fotos-envases')
+    .upload(`${userId}/${uuid}.jpg`, archivo);
+```
+
+### Bucket privado (recetas-medicas)
+
+Guardan recetas que no se abren con la URL pública.
+
+```js
+await supabase.storage
+    .from('recetas-medicas')
+    .upload(`${userId}/${uuid}.jpg`, archivo);
+```
+
+### getPublicUrl
+
+Devuelven la URL pública de un archivo.
+
+```js
+const { data } = supabase.storage.from('fotos-envases').getPublicUrl(ruta);
+```
+
+### remove
+
+Borran archivos del bucket.
+
+```js
+await supabase.storage.from('fotos-envases').remove([ruta]);
+```
+
+### Políticas de Storage
+
+Restringen subidas a la carpeta del propio usuario.
+
+```sql
+create policy "Dueño sube su foto" on storage.objects
+    for insert to authenticated
+    with check (
+        bucket_id = 'fotos-envases'
+        and (storage.foldername(name))[1] = (select auth.uid())::text
+    );
+```
+
+---
+
+## Realtime (chat en vivo)
+
+Avisan al navegador cuando cambia una fila, sin recargar.
+
+```js
+const canal = supabase
+    .channel(`solicitud:${solicitudId}:mensajes`)
+    .on(
+        'postgres_changes',
+        {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'solicitud_mensajes',
+            filter: `solicitud_id=eq.${solicitudId}`,
+        },
+        (payload) => onNuevoMensaje(payload.new),
+    )
+    .subscribe();
+
+return () => supabase.removeChannel(canal);
+```
+
+### Publicación Realtime
+
+Habilitan la tabla en la publicación de cambios.
+
+```sql
+alter publication supabase_realtime add table public.solicitud_mensajes;
+```
+
+---
+
+## Edge Functions
+
+Corren lógica de negocio en el servidor de Supabase (Deno) con `service_role`.
+
+### Estructura
+
+Atienden HTTP con `Deno.serve`, validan y escriben.
+
+```js
+Deno.serve(async function (req) {
+    if (req.method === 'OPTIONS') {
+        return new Response('ok', { headers: corsHeaders });
+    }
+    // autenticar, validar, escribir, responder
+});
+```
+
+### CORS y preflight
+
+Permiten pedidos del navegador desde otro origen.
+
+```js
+const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+```
+
+### Autenticación manual
+
+Validan el bearer token dentro de la función (`verify_jwt = false`).
+
+```js
+const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+const { data: { user }, error } = await supabase.auth.getUser(token);
+if (error || !user) return responder({ error: 'No autorizado' }, 401);
+```
+
+### Códigos HTTP
+
+Comunican el resultado: 200/201 ok, 400 inválido, 401/403 auth, 404 no existe, 409 conflicto, 500 error.
+
+```js
+return new Response(JSON.stringify({ error: 'Ya fue solicitado' }), {
+    status: 409,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+});
+```
+
+### Concurrencia optimista
+
+Actualizan solo si el estado anterior sigue siendo el esperado.
+
+```js
+const { data } = await supabase
+    .from('medicamentos')
+    .update({ estado: 'reservado' })
+    .eq('id', medicamentoId)
+    .eq('estado', 'disponible')
+    .select('id')
+    .maybeSingle();
+
+if (!data) {
+    return responder({ error: 'Ya fue solicitado por otra persona' }, 409);
+}
+```
+
+### Compensación manual
+
+Revierten el primer paso si falla el segundo.
+
+```js
+if (errorInsert) {
+    await supabase
+        .from('medicamentos')
+        .update({ estado: 'disponible' })
+        .eq('id', medicamentoId);
+}
+```
+
+### Invocar desde el cliente
+
+Llaman a la función con `functions.invoke`.
+
+```js
+const { data, error } = await supabase.functions.invoke('crear-solicitud', {
+    body: { medicamento_id, receta_medica_url },
+});
+```
+
+---
+
+## Configuración y entorno local
+
+Supabase CLI corre el stack local: base, Auth, Storage y funciones.
+
+```bash
+pnpm exec supabase start
+pnpm exec supabase db reset
+pnpm exec supabase functions serve
+pnpm exec supabase functions deploy <nombre>
+```
