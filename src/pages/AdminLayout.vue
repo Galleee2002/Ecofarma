@@ -90,11 +90,12 @@ function useMenuAdmin() {
                 @click="cerrarPanel"
             ></div>
         </Transition>
+        <!-- En mobile el aside llega al borde inferior; colapsado queda bajo el nav (z-40) para no tapar el pill. -->
         <aside
-            class="fixed top-0 left-0 z-50 flex flex-col gap-3 border-r border-line bg-surface px-2 py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none max-md:overflow-y-auto md:sticky md:z-20 md:shrink-0 md:self-stretch md:bg-background"
+            class="fixed top-0 bottom-0 left-0 flex flex-col gap-3 border-r border-line bg-surface px-2 py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none max-md:overflow-y-auto md:sticky md:top-0 md:bottom-auto md:z-20 md:shrink-0 md:self-stretch md:bg-background"
             :class="[
                 colapsado ? 'w-[4.25rem]' : 'w-64 md:w-56',
-                panelAbierto ? 'bottom-0 shadow-lg' : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-auto',
+                panelAbierto ? 'z-50 shadow-lg' : 'z-30',
             ]"
             aria-label="Administración"
             @keydown.esc="cerrarPanel"
