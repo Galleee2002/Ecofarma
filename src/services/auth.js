@@ -80,7 +80,7 @@ export function validarRegistro(datos) {
 export async function consultarPerfil(userId) {
     return supabase
         .from('profiles')
-        .select('id, name, dni, telefono, provincia, direccion, localidad, rol, is_validado')
+        .select('id, name, dni, telefono, provincia, direccion, localidad, rol, is_validado, dni_estado, dni_frente_path')
         .eq('id', userId)
         .single();
 }

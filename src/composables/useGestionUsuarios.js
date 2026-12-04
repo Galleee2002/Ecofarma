@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
-import { cambiarRol, cambiarSuspension, listarUsuarios } from '../services/usuarios.js';
+import { cambiarRol, cambiarSuspension, eliminarCuenta, listarUsuarios } from '../services/usuarios.js';
+import { dniEnRevision, resolverVerificacionDni } from '../services/verificacionDni.js';
 
 export default function useGestionUsuarios() {
     const usuarios = ref([]);
@@ -21,7 +22,8 @@ export default function useGestionUsuarios() {
             const coincideFiltro =
                 filtro.value === 'todos' ||
                 (filtro.value === 'administradores' && usuario.rol === 'admin') ||
-                (filtro.value === 'suspendidos' && !usuario.is_validado);
+                (filtro.value === 'suspendidos' && !usuario.is_validado) ||
+                (filtro.value === 'dni_pendiente' && dniEnRevision(usuario));
             return coincideBusqueda && coincideFiltro;
         });
     });
@@ -95,6 +97,27 @@ export default function useGestionUsuarios() {
         });
     }
 
+    function eliminar(usuario) {
+        return ejecutar(() => eliminarCuenta(usuario.id), {
+            titulo: 'Cuenta eliminada',
+            detalle: `La cuenta de ${usuario.name} y todos sus datos se borraron.`,
+        });
+    }
+
+    function aprobarDni(usuario) {
+        return ejecutar(() => resolverVerificacionDni(usuario.id, true), {
+            titulo: 'DNI aprobado',
+            detalle: `${usuario.name} ya puede donar y solicitar medicamentos.`,
+        });
+    }
+
+    function rechazarDni(usuario) {
+        return ejecutar(() => resolverVerificacionDni(usuario.id, false), {
+            titulo: 'DNI rechazado',
+            detalle: `${usuario.name} va a tener que subir las fotos de nuevo.`,
+        });
+    }
+
     return {
         usuarios,
         cargando,
@@ -110,5 +133,8 @@ export default function useGestionUsuarios() {
         reactivar,
         darAdministrador,
         quitarAdministrador,
+        eliminar,
+        aprobarDni,
+        rechazarDni,
     };
 }

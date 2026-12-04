@@ -12,6 +12,7 @@ import useAuth from '../composables/useAuth.js';
 import useGestionUsuarios from '../composables/useGestionUsuarios.js';
 import usePaginacion from '../composables/usePaginacion.js';
 import { CLAVE_MODAL_EXITO } from '../constants/symbols.js';
+import { dniEnRevision, obtenerUrlsDni } from '../services/verificacionDni.js';
 
 const { sesion } = useAuth();
 const { mostrar: mostrarModalExito } = inject(CLAVE_MODAL_EXITO);
@@ -30,6 +31,9 @@ const {
     reactivar,
     darAdministrador,
     quitarAdministrador,
+    eliminar,
+    aprobarDni,
+    rechazarDni,
 } = useGestionUsuarios();
 
 const usuariosPorPagina = 8;
@@ -42,9 +46,28 @@ const filtros = [
     { valor: 'todos', etiqueta: 'Todos' },
     { valor: 'administradores', etiqueta: 'Administradores' },
     { valor: 'suspendidos', etiqueta: 'Suspendidos' },
+    { valor: 'dni_pendiente', etiqueta: 'DNI pendiente' },
 ];
 
 const acciones = {
+    aprobar_dni: {
+        etiqueta: 'Aprobar DNI',
+        titulo: 'Aprobar DNI',
+        confirmar: 'Sí, aprobar',
+        variante: 'primary',
+        varianteConfirmar: 'primary',
+        texto: (nombre) => `${nombre} va a poder donar y solicitar medicamentos.`,
+        ejecutar: aprobarDni,
+    },
+    rechazar_dni: {
+        etiqueta: 'Rechazar DNI',
+        titulo: 'Rechazar DNI',
+        confirmar: 'Sí, rechazar',
+        variante: 'danger-soft',
+        varianteConfirmar: 'danger',
+        texto: (nombre) => `${nombre} va a tener que subir las fotos del DNI de nuevo.`,
+        ejecutar: rechazarDni,
+    },
     suspender: {
         etiqueta: 'Suspender cuenta',
         titulo: 'Suspender cuenta',
@@ -81,12 +104,22 @@ const acciones = {
         texto: (nombre) => `${nombre} va a perder el acceso al panel de administración.`,
         ejecutar: quitarAdministrador,
     },
+    eliminar: {
+        etiqueta: 'Eliminar cuenta',
+        titulo: 'Eliminar cuenta',
+        confirmar: 'Sí, eliminar definitivamente',
+        variante: 'danger',
+        varianteConfirmar: 'danger',
+        texto: (nombre) => `Se borran de forma permanente la cuenta de ${nombre}, sus medicamentos donados, sus solicitudes, sus chats y sus fotos. No se puede deshacer.`,
+        ejecutar: eliminar,
+    },
 };
 
 // El usuario elegido se conserva al cerrar para que el texto del modal no cambie durante la animación.
 const usuarioElegido = ref(null);
 const accionPendiente = ref('');
 const modalAbierto = ref(false);
+const fotosDni = ref({ frente: '', dorso: '' });
 
 const accionesDisponibles = computed(() => {
     const usuario = usuarioElegido.value;
@@ -94,6 +127,9 @@ const accionesDisponibles = computed(() => {
         return [];
     }
     const claves = [];
+    if (dniEnRevision(usuario)) {
+        claves.push('aprobar_dni', 'rechazar_dni');
+    }
     if (!usuario.is_validado) {
         claves.push('reactivar');
     } else if (usuario.rol === 'user') {
@@ -104,6 +140,9 @@ const accionesDisponibles = computed(() => {
     } else if (usuario.is_validado) {
         claves.push('dar_admin');
     }
+    if (usuario.rol === 'user') {
+        claves.push('eliminar');
+    }
     return claves;
 });
 
@@ -113,7 +152,7 @@ const avisoAcciones = computed(() => {
         return '';
     }
     if (usuario.rol === 'admin') {
-        return 'Para suspender a un administrador, primero quitale el rol.';
+        return 'Para suspender o eliminar a un administrador, primero quitale el rol.';
     }
     if (!usuario.is_validado) {
         return 'Para hacerlo administrador, primero reactivá la cuenta.';
@@ -135,6 +174,7 @@ const datosUsuario = computed(() => {
         { etiqueta: 'Dirección', valor: usuario.direccion },
         { etiqueta: 'Rol', valor: usuario.rol === 'admin' ? 'Administrador' : 'Usuario' },
         { etiqueta: 'Estado', valor: usuario.is_validado ? 'Activa' : 'Suspendida' },
+        { etiqueta: 'DNI', valor: textoEstadoDni(usuario.dni_estado, dniEnRevision(usuario)) },
         { etiqueta: 'Alta', valor: new Date(usuario.created_at).toLocaleDateString('es-AR') },
     ];
 });
@@ -143,11 +183,28 @@ function esCuentaPropia(usuario) {
     return sesion.value !== null && usuario.id === sesion.value.user.id;
 }
 
-function abrirFicha(usuario) {
+function textoEstadoDni(estado, enRevision) {
+    if (estado === 'aprobado') {
+        return 'Verificado';
+    }
+    if (estado === 'rechazado') {
+        return 'Rechazado';
+    }
+    return enRevision ? 'Pendiente de revisión' : 'Sin fotos';
+}
+
+async function abrirFicha(usuario) {
     errorAccion.value = '';
     usuarioElegido.value = usuario;
     accionPendiente.value = '';
+    fotosDni.value = { frente: '', dorso: '' };
     modalAbierto.value = true;
+    if (usuario.dni_frente_path && usuario.dni_dorso_path) {
+        const urls = await obtenerUrlsDni(usuario.dni_frente_path, usuario.dni_dorso_path);
+        if (usuarioElegido.value !== null && usuarioElegido.value.id === usuario.id) {
+            fotosDni.value = urls;
+        }
+    }
 }
 
 function pedirConfirmacion(clave) {
@@ -191,7 +248,7 @@ onMounted(cargarUsuarios);
     <section class="flex flex-col gap-4">
         <header class="flex flex-col gap-1">
             <BaseH1 class="text-balance">Usuarios</BaseH1>
-            <p class="text-pretty text-muted">Consultá las cuentas, suspendelas o dales acceso de administrador.</p>
+            <p class="text-pretty text-muted">Consultá las cuentas, suspendelas, eliminá las que haga falta o dales acceso de administrador.</p>
         </header>
 
         <BaseInput
@@ -240,6 +297,7 @@ onMounted(cargarUsuarios);
                             <BaseStatus :variant="usuario.is_validado ? 'success' : 'danger'">
                                 {{ usuario.is_validado ? 'Activa' : 'Suspendida' }}
                             </BaseStatus>
+                            <BaseStatus v-if="dniEnRevision(usuario)" variant="warning">DNI pendiente</BaseStatus>
                             <span v-if="esCuentaPropia(usuario)" class="text-sm font-semibold text-primary">Tu cuenta</span>
                         </div>
                         <BaseButton variant="outline" class="w-full sm:w-auto sm:self-start" @click="abrirFicha(usuario)">
@@ -269,6 +327,16 @@ onMounted(cargarUsuarios);
                         <dd class="min-w-0 break-words text-foreground">{{ dato.valor || 'Sin dato' }}</dd>
                     </div>
                 </dl>
+                <div v-if="accionPendiente === '' && fotosDni.frente !== ''" class="grid gap-3 sm:grid-cols-2">
+                    <figure class="flex min-w-0 flex-col gap-1">
+                        <img :src="fotosDni.frente" alt="Frente del DNI" class="w-full rounded-md border border-line object-contain" />
+                        <figcaption class="text-sm text-muted">Frente</figcaption>
+                    </figure>
+                    <figure class="flex min-w-0 flex-col gap-1">
+                        <img :src="fotosDni.dorso" alt="Dorso del DNI" class="w-full rounded-md border border-line object-contain" />
+                        <figcaption class="text-sm text-muted">Dorso</figcaption>
+                    </figure>
+                </div>
                 <BaseAlert
                     v-if="accionPendiente === '' && usuarioElegido !== null && esCuentaPropia(usuarioElegido)"
                     variant="info"
@@ -285,6 +353,7 @@ onMounted(cargarUsuarios);
                         v-for="clave in accionesDisponibles"
                         :key="clave"
                         :variant="acciones[clave].variante"
+                        :class="clave === 'eliminar' ? 'sm:mr-auto' : ''"
                         @click="pedirConfirmacion(clave)"
                     >
                         {{ acciones[clave].etiqueta }}

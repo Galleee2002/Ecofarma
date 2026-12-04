@@ -1,16 +1,18 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronLeft } from '@lucide/vue';
+import { ChevronLeft, X } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
 import BaseCheckbox from '../components/ui/BaseCheckbox.vue';
 import BaseCombobox from '../components/ui/BaseCombobox.vue';
+import BaseFileDrop from '../components/ui/BaseFileDrop.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseSelect from '../components/ui/BaseSelect.vue';
 import useAuth from '../composables/useAuth.js';
 import useGeoref from '../composables/useGeoref.js';
+import { enviarVerificacionDni, necesitaFotosDni, validarFotosDni } from '../services/verificacionDni.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
 
 defineOptions({
@@ -18,7 +20,7 @@ defineOptions({
 });
 
 const router = useRouter();
-const { cargando, error, registrarse, mostrarAviso } = useAuth();
+const { sesion, perfil, cargando, error, esperarPerfil, recargarPerfil, registrarse, mostrarAviso } = useAuth();
 const {
     opcionesProvincia,
     opcionesLocalidad,
@@ -32,7 +34,17 @@ const {
 } = useGeoref();
 
 const { paso, direccionPaso, nombreTransicion, avanzar, retroceder, reiniciarPasos } = usePasosRegistro();
+const { fotoFrente, fotoDorso, enviandoDni, elegirFrente, elegirDorso, quitarFrente, quitarDorso, reiniciarFotos } = useFotosDni();
 const passwordConfirmacion = ref('');
+
+const ladosDni = [
+    { id: 'registro-dni-frente', etiqueta: 'Frente del DNI', archivo: fotoFrente, elegir: elegirFrente, quitar: quitarFrente },
+    { id: 'registro-dni-dorso', etiqueta: 'Dorso del DNI', archivo: fotoDorso, elegir: elegirDorso, quitar: quitarDorso },
+];
+
+const dniRechazado = computed(() => {
+    return perfil.value !== null && perfil.value.dni_estado === 'rechazado';
+});
 
 const datos = ref({
     name: '',
@@ -47,6 +59,12 @@ const datos = ref({
 });
 
 const textoBoton = computed(() => {
+    if (paso.value === 4) {
+        if (enviandoDni.value) {
+            return 'Enviando...';
+        }
+        return 'Enviar para verificación';
+    }
     if (paso.value !== 3) {
         return 'Siguiente';
     }
@@ -99,6 +117,14 @@ onMounted(() => {
     cargarProvincias();
 });
 
+// Una cuenta sin fotos del DNI (o con el DNI rechazado) vuelve directo al último paso.
+onActivated(async () => {
+    await esperarPerfil();
+    if (necesitaFotosDni(perfil.value)) {
+        paso.value = 4;
+    }
+});
+
 function alActualizarProvincia(valor) {
     const anterior = datos.value.provincia;
     datos.value.provincia = valor;
@@ -149,6 +175,7 @@ function atras() {
 function reiniciarFormulario() {
     reiniciarPasos();
     passwordConfirmacion.value = '';
+    reiniciarFotos();
     datos.value = {
         name: '',
         dni: '',
@@ -170,10 +197,33 @@ async function registrar() {
     }
     const registrado = await registrarse(datos.value);
     if (registrado) {
-        reiniciarFormulario();
-        mostrarAviso('Tu cuenta se creó correctamente. ¡Te damos la bienvenida a ecofarma!', 'exito');
-        router.push({ name: 'catalogo' });
+        avanzar();
     }
+}
+
+async function enviarDni() {
+    const errorValidacion = validarFotosDni(fotoFrente.value, fotoDorso.value);
+    if (errorValidacion !== '') {
+        error.value = errorValidacion;
+        return;
+    }
+    enviandoDni.value = true;
+    await esperarPerfil();
+    if (sesion.value === null) {
+        enviandoDni.value = false;
+        error.value = 'Tu sesión venció. Ingresá de nuevo para subir las fotos.';
+        return;
+    }
+    const { ok, error: mensaje } = await enviarVerificacionDni(sesion.value.user.id, fotoFrente.value, fotoDorso.value);
+    enviandoDni.value = false;
+    if (!ok) {
+        error.value = mensaje;
+        return;
+    }
+    await recargarPerfil();
+    reiniciarFormulario();
+    mostrarAviso('Recibimos tu DNI. Un administrador lo va a verificar pronto.', 'exito');
+    router.push({ name: 'catalogo' });
 }
 
 async function enviar() {
@@ -190,7 +240,40 @@ async function enviar() {
         continuar();
         return;
     }
-    await registrar();
+    if (paso.value === 3) {
+        await registrar();
+        return;
+    }
+    await enviarDni();
+}
+
+function useFotosDni() {
+    const fotoFrente = ref(null);
+    const fotoDorso = ref(null);
+    const enviandoDni = ref(false);
+
+    function elegirFrente(archivos) {
+        fotoFrente.value = archivos[0] || null;
+    }
+
+    function elegirDorso(archivos) {
+        fotoDorso.value = archivos[0] || null;
+    }
+
+    function quitarFrente() {
+        fotoFrente.value = null;
+    }
+
+    function quitarDorso() {
+        fotoDorso.value = null;
+    }
+
+    function reiniciarFotos() {
+        fotoFrente.value = null;
+        fotoDorso.value = null;
+    }
+
+    return { fotoFrente, fotoDorso, enviandoDni, elegirFrente, elegirDorso, quitarFrente, quitarDorso, reiniciarFotos };
 }
 
 function usePasosRegistro() {
@@ -236,7 +319,7 @@ function usePasosRegistro() {
                     <BaseH1>Crear cuenta</BaseH1>
                     <p class="text-muted">Completá tus datos para donar o solicitar medicamentos en ecofarma.</p>
                     <Transition name="paso-fade" mode="out-in">
-                        <p :key="paso" class="text-sm text-muted">Paso {{ paso }} de 3</p>
+                        <p :key="paso" class="text-sm text-muted">Paso {{ paso }} de 4</p>
                     </Transition>
 
                     <form class="flex flex-col gap-4" @submit.prevent="enviar" @invalid.capture="mensajeNativo">
@@ -315,7 +398,7 @@ function usePasosRegistro() {
                                     />
                                 </template>
 
-                                <template v-else>
+                                <template v-else-if="paso === 3">
                                     <BaseInput
                                         id="registro-email"
                                         v-model="datos.email"
@@ -368,14 +451,68 @@ function usePasosRegistro() {
                                         de ecofarma.
                                     </BaseCheckbox>
                                 </template>
+
+                                <template v-else>
+                                    <BaseAlert
+                                        v-if="dniRechazado"
+                                        variant="error"
+                                        message="No pudimos verificar tu DNI con esas fotos. Subilas de nuevo."
+                                    />
+                                    <div class="flex flex-col gap-1">
+                                        <h2 class="text-lg text-primary">Verificá tu identidad</h2>
+                                        <p class="text-muted">
+                                            Subí una foto del frente y otra del dorso de tu DNI. Un administrador va a
+                                            comprobar que coincidan con los datos que cargaste.
+                                        </p>
+                                    </div>
+                                    <ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
+                                        <li>La imagen tiene que estar nítida y enfocada.</li>
+                                        <li>Sacala con buena luz, sin sombras ni reflejos.</li>
+                                        <li>Se tiene que ver el documento completo, sin recortes.</li>
+                                        <li>Los datos y tu número de DNI tienen que poder leerse.</li>
+                                    </ul>
+                                    <div v-for="lado in ladosDni" :key="lado.id" class="flex flex-col gap-3">
+                                        <BaseFileDrop
+                                            :id="lado.id"
+                                            :label="lado.etiqueta"
+                                            hint="JPG, PNG o WEBP, hasta 5 MB."
+                                            :multiple="false"
+                                            :disabled="enviandoDni"
+                                            @select="lado.elegir"
+                                        />
+                                        <div
+                                            v-if="lado.archivo.value !== null"
+                                            class="flex items-center gap-3 rounded-md border border-line bg-surface p-3"
+                                        >
+                                            <p class="min-w-0 flex-1 truncate font-sans text-sm text-foreground">
+                                                {{ lado.archivo.value.name }}
+                                            </p>
+                                            <button
+                                                type="button"
+                                                class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition duration-150 ease-out hover:bg-muted/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                                                :aria-label="`Quitar ${lado.etiqueta.toLowerCase()}`"
+                                                :disabled="enviandoDni"
+                                                @click="lado.quitar"
+                                            >
+                                                <X class="size-5" aria-hidden="true" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                         </Transition>
                         </div>
 
                         <BaseAlert v-if="error !== ''" variant="error" :message="error" />
 
-                        <BaseButton v-if="paso === 1" type="submit" variant="primary" class="w-full">
-                            Siguiente
+                        <BaseButton
+                            v-if="paso === 1 || paso === 4"
+                            type="submit"
+                            variant="primary"
+                            class="w-full"
+                            :loading="paso === 4 && enviandoDni"
+                        >
+                            {{ textoBoton }}
                         </BaseButton>
                         <div v-else class="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                             <BaseButton

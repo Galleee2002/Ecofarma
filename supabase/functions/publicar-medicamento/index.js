@@ -122,7 +122,7 @@ Deno.serve(async function (req) {
 
   const { data: perfil, error: errorPerfil } = await supabase
     .from('profiles')
-    .select('is_validado')
+    .select('is_validado, dni_estado')
     .eq('id', usuario.id)
     .single();
 
@@ -133,6 +133,10 @@ Deno.serve(async function (req) {
 
   if (!perfil.is_validado) {
     return responder({ error: 'Tu cuenta está suspendida, no podés publicar donaciones.' }, 403);
+  }
+
+  if (perfil.dni_estado !== 'aprobado') {
+    return responder({ error: 'Todavía no verificamos tu DNI. Cuando un administrador lo apruebe vas a poder publicar donaciones.' }, 403);
   }
 
   let datos;

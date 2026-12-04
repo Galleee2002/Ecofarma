@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import useAuth from '../composables/useAuth.js';
+import { necesitaFotosDni } from '../services/verificacionDni.js';
 
 const routes = [
     {
@@ -148,6 +149,17 @@ router.beforeEach(async (to) => {
 
     if (to.meta.requiereSesion && sesion.value === null) {
         return { name: 'login', query: { redirect: to.fullPath } };
+    }
+
+    if (sesion.value !== null && (to.meta.requiereSesion || to.meta.soloInvitados)) {
+        await esperarPerfil();
+
+        if (necesitaFotosDni(perfil.value)) {
+            if (to.name === 'registro') {
+                return;
+            }
+            return { name: 'registro' };
+        }
     }
 
     if (to.meta.soloInvitados && sesion.value !== null) {

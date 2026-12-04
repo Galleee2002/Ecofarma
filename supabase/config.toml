@@ -400,6 +400,10 @@ verify_jwt = false
 entrypoint = "./functions/cancelar-solicitud/index.js"
 verify_jwt = false
 
+[functions.eliminar-cuenta]
+entrypoint = "./functions/eliminar-cuenta/index.js"
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

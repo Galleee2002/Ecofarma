@@ -137,3 +137,7 @@ on conflict (provider_id, provider) do nothing;
 update public.profiles
 set rol = 'admin'
 where id = 'a0000000-0000-4000-8000-000000000001';
+
+update public.profiles
+set dni_estado = 'aprobado'
+where id in ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');

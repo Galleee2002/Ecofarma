@@ -55,3 +55,19 @@ export async function borrarArchivos(rutas, bucket) {
         console.error(errorBorrar);
     }
 }
+
+/**
+ * Crea una URL temporal para ver un archivo de un bucket privado.
+ * @param {string} ruta
+ * @param {string} bucket
+ * @param {number} [segundos=300]
+ * @returns {Promise<string>} La URL, o `""` si no se pudo firmar.
+ */
+export async function obtenerUrlFirmada(ruta, bucket, segundos = 300) {
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(ruta, segundos);
+    if (error) {
+        console.error(error);
+        return '';
+    }
+    return data.signedUrl;
+}

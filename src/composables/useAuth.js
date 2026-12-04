@@ -193,6 +193,7 @@ export default function useAuth() {
         error,
         esperarSesionInicial,
         esperarPerfil,
+        recargarPerfil: cargarPerfil,
         mostrarAviso,
         registrarse,
         iniciarSesion,
