@@ -7,6 +7,7 @@ import MedicamentoCard from '../components/medicamentos/MedicamentoCard.vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
+import BasePaginacion from '../components/ui/BasePaginacion.vue';
 import { normalizarBusqueda } from '../lib/busquedaCatalogo.js';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 
@@ -74,15 +75,7 @@ onMounted(cargarMedicamentos);
                         <MedicamentoCard :medicamento="medicamento" />
                     </li>
                 </ul>
-                <div v-if="total > medicamentosPorPagina" class="flex flex-wrap items-center justify-center gap-3">
-                    <BaseButton variant="outline" :disabled="pagina === 1" @click="pagina = pagina - 1">
-                        Anterior
-                    </BaseButton>
-                    <span class="font-sans text-sm text-muted tabular-nums">Página {{ pagina }}</span>
-                    <BaseButton variant="outline" :disabled="pagina * medicamentosPorPagina >= total" @click="pagina = pagina + 1">
-                        Siguiente
-                    </BaseButton>
-                </div>
+                <BasePaginacion v-model:pagina="pagina" :total="total" :por-pagina="medicamentosPorPagina" />
             </template>
         </LoadingContext>
     </main>

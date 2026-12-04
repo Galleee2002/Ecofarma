@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import BaseButton from '../ui/BaseButton.vue';
 import BaseCard from '../ui/BaseCard.vue';
 import BaseStatus from '../ui/BaseStatus.vue';
+import { textosEstadoDonacion, variantesEstadoDonacion } from '../../constants/estadosDonacion.js';
 
 const props = defineProps({
     medicamento: {
@@ -14,28 +15,12 @@ const props = defineProps({
 
 const router = useRouter();
 
-const textosEstado = {
-    pendiente_revision: 'En revisión',
-    disponible: 'Disponible',
-    reservado: 'Reservado',
-    entregado: 'Entregado',
-    rechazado: 'Rechazado',
-};
-
-const variantesEstado = {
-    pendiente_revision: 'warning',
-    disponible: 'success',
-    reservado: 'info',
-    entregado: 'success',
-    rechazado: 'danger',
-};
-
 const etiquetaEstado = computed(() => {
-    return textosEstado[props.medicamento.estado] || props.medicamento.estado;
+    return textosEstadoDonacion[props.medicamento.estado] || props.medicamento.estado;
 });
 
 const varianteEstado = computed(() => {
-    return variantesEstado[props.medicamento.estado] || 'info';
+    return variantesEstadoDonacion[props.medicamento.estado] || 'info';
 });
 
 const fechaPublicacion = computed(() => {

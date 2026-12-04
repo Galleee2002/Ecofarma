@@ -23,7 +23,7 @@ const iconoBoton = computed(() => {
 watch(() => route.name, cerrarPanel);
 
 function esActiva(nombre) {
-    return route.name === nombre;
+    return route.meta.seccion === nombre;
 }
 
 // En escritorio el menú es una columna que se contrae; en mobile, expandido, es un panel superpuesto.

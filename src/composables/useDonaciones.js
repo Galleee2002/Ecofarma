@@ -73,7 +73,7 @@ export default function useDonaciones() {
         } else {
             tipoMensajePublicar.value = 'informativo';
             mensajePublicar.value =
-                'Esta donación no coincide con el vademécum, así que no se publica en el catálogo. En este MVP solo aparecen medicamentos del vademécum.';
+                'Esta donación no coincide con el vademécum, así que ecofarma la va a revisar antes de publicarla. Vas a ver el resultado en "Mis donaciones".';
         }
 
         publicando.value = false;

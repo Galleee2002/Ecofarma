@@ -445,7 +445,7 @@ onMounted(cargarSugerencias);
                         <BaseAlert
                             v-if="sinMatchVademecum"
                             variant="warning"
-                            message="En este MVP solo se publican en el catálogo los medicamentos que coinciden con el vademécum. Usá las sugerencias al escribir."
+                            message="Esta combinación no está en el vademécum. Podés enviarla igual: ecofarma la revisa antes de publicarla y el resultado lo ves en Mis donaciones."
                         />
 
                         <div class="flex min-w-0 items-start gap-2">

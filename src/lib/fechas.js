@@ -5,3 +5,8 @@ export function obtenerFechaDeHoy() {
     const dia = String(hoy.getDate()).padStart(2, '0');
     return `${anio}-${mes}-${dia}`;
 }
+
+export function formatearFecha(fecha) {
+    const partes = fecha.split('-');
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}

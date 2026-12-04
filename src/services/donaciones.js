@@ -1,5 +1,6 @@
 import { obtenerExtension } from '../lib/archivos.js';
 import { leerMensajeDeError } from '../lib/erroresFuncion.js';
+import { mensajeDeErrorRpc } from '../lib/erroresRpc.js';
 import { obtenerFechaDeHoy } from '../lib/fechas.js';
 import { borrarArchivos, obtenerRutaDeUrl, obtenerUrlArchivo, subirArchivo } from './storage.js';
 import { supabase } from './supabase.js';
@@ -10,6 +11,8 @@ const TIPOS_DE_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const BUCKET_FOTOS = 'fotos-envases';
 const MENSAJE_ERROR_PUBLICAR = 'No pudimos publicar la donación. Intentá de nuevo en unos minutos.';
 const MENSAJE_ERROR_ELIMINAR = 'No pudimos eliminar la donación. Intentá de nuevo en unos minutos.';
+const MENSAJE_ERROR_APROBAR = 'No pudimos aprobar la donación. Intentá de nuevo en unos minutos.';
+const MENSAJE_ERROR_RECHAZAR = 'No pudimos rechazar la donación. Intentá de nuevo en unos minutos.';
 const CODIGO_SIN_PERMISO = '42501';
 
 /**
@@ -211,6 +214,86 @@ export async function eliminarDonacionEnServidor(medicamentoId) {
     // Las fotos se borran recién cuando la donación ya no existe.
     const rutas = fotos.map((url) => obtenerRutaDeUrl(url, BUCKET_FOTOS));
     await borrarArchivos(rutas, BUCKET_FOTOS);
+
+    return { ok: true };
+}
+
+/**
+ * Lista todas las donaciones para que el administrador las modere.
+ * @returns {Promise<{ data: object[] | null, error: object | null }>}
+ */
+export async function listarDonacionesParaModerar() {
+    return supabase
+        .from('medicamentos')
+        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, estado, created_at')
+        .order('created_at', { ascending: false });
+}
+
+/**
+ * Trae una donación con las fotos, el donante y el vademécum vinculado.
+ * @param {string} id
+ * @returns {Promise<{ data: object | null, error: object | null }>}
+ */
+export async function obtenerDonacionParaModerar(id) {
+    return supabase
+        .from('medicamentos')
+        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, fotos_envase, lote, descripcion, estado, motivo_rechazo, created_at, medicamento_habilitado_id, medicamentos_habilitados(requiere_receta), profiles!medicamentos_user_id_fkey(name)')
+        .eq('id', id)
+        .maybeSingle();
+}
+
+/**
+ * Aprueba una donación en revisión vinculándola a una entrada del vademécum (RPC `aprobar_donacion`).
+ * @param {string} medicamentoId
+ * @param {number} habilitadoId
+ * @returns {Promise<{ ok: boolean, error?: string, desactualizada?: boolean }>} `desactualizada` indica que la donación ya no estaba en revisión o venció.
+ */
+export async function aprobarDonacionEnServidor(medicamentoId, habilitadoId) {
+    const { data: aprobada, error: errorAprobar } = await supabase.rpc('aprobar_donacion', {
+        p_medicamento_id: medicamentoId,
+        p_habilitado_id: habilitadoId,
+    });
+
+    if (errorAprobar) {
+        console.error(errorAprobar);
+        return { ok: false, error: mensajeDeErrorRpc(errorAprobar, MENSAJE_ERROR_APROBAR) };
+    }
+
+    if (!aprobada) {
+        return {
+            ok: false,
+            desactualizada: true,
+            error: 'Esta donación ya no se puede aprobar: cambió de estado o venció.',
+        };
+    }
+
+    return { ok: true };
+}
+
+/**
+ * Rechaza una donación en revisión o publicada (RPC `rechazar_donacion`).
+ * @param {string} medicamentoId
+ * @param {string} motivo
+ * @returns {Promise<{ ok: boolean, error?: string, desactualizada?: boolean }>} `desactualizada` indica que la donación cambió de estado.
+ */
+export async function rechazarDonacionEnServidor(medicamentoId, motivo) {
+    const { data: rechazada, error: errorRechazar } = await supabase.rpc('rechazar_donacion', {
+        p_medicamento_id: medicamentoId,
+        p_motivo: motivo.trim(),
+    });
+
+    if (errorRechazar) {
+        console.error(errorRechazar);
+        return { ok: false, error: mensajeDeErrorRpc(errorRechazar, MENSAJE_ERROR_RECHAZAR) };
+    }
+
+    if (!rechazada) {
+        return {
+            ok: false,
+            desactualizada: true,
+            error: 'Esta donación ya no se puede rechazar porque cambió de estado, por ejemplo, porque la reservaron.',
+        };
+    }
 
     return { ok: true };
 }

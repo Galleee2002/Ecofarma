@@ -4,6 +4,7 @@ import { Barcode, Calendar, FileText, Package, Pill } from '@lucide/vue';
 import BaseStatus from '../ui/BaseStatus.vue';
 import GaleriaEnvase from './GaleriaEnvase.vue';
 import BaseH1 from '../ui/BaseH1.vue';
+import { formatearFecha } from '../../lib/fechas.js';
 
 const props = defineProps({
     medicamento: {
@@ -30,11 +31,6 @@ const formaFarmaceutica = computed(() => {
 const lote = computed(() => {
     return props.medicamento.lote || 'No informado';
 });
-
-function formatearFecha(fecha) {
-    const partes = fecha.split('-');
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
 </script>
 
 <template>

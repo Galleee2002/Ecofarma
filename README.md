@@ -12,14 +12,10 @@ Ecofarma es una aplicación web para donar y solicitar medicamentos. Quien dona 
 - Chat de la solicitud, en tiempo real.
 - Perfil del usuario: datos personales, donaciones y solicitudes.
 - Términos y declaración jurada.
-
-## Versiones futuras
-
-El acceso al panel de administración está armado, pero estas secciones todavía no están implementadas:
-
-- Moderación de donaciones.
-- Alta de medicamentos al vademécum.
-- Gestión de cuentas de usuarios.
+- Panel de administración (`/admin`, solo para administradores):
+  - Donaciones: las que no coinciden con el vademécum quedan en revisión; el administrador las aprueba vinculándolas a una entrada del vademécum o las rechaza con un motivo que el donante ve en Mis donaciones. También puede rechazar una ya publicada.
+  - Vademécum: alta, edición y baja de entradas (no se puede borrar una que tiene donaciones vinculadas).
+  - Usuarios: ver datos y email, suspender o reactivar una cuenta, y dar o quitar el rol de administrador.
 
 ## Tecnologías
 

@@ -11,6 +11,8 @@ import useDonaciones from '../composables/useDonaciones.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 import { CLAVE_MODAL_EXITO } from '../constants/symbols.js';
+import { textosEstadoDonacion, variantesEstadoDonacion } from '../constants/estadosDonacion.js';
+import { formatearFecha } from '../lib/fechas.js';
 
 const { sesion } = useAuth();
 const { mostrar: mostrarModalExito } = inject(CLAVE_MODAL_EXITO);
@@ -29,22 +31,6 @@ const {
 const donacionAEliminar = ref(null);
 const modalEliminarAbierto = ref(false);
 
-const textosEstadoDonacion = {
-    pendiente_revision: 'En revisión',
-    disponible: 'Disponible',
-    reservado: 'Reservado',
-    entregado: 'Entregado',
-    rechazado: 'Rechazado',
-};
-
-const variantesEstadoDonacion = {
-    pendiente_revision: 'warning',
-    disponible: 'success',
-    reservado: 'info',
-    entregado: 'success',
-    rechazado: 'danger',
-};
-
 function textoEstadoDonacion(estado) {
     if (textosEstadoDonacion[estado]) {
         return textosEstadoDonacion[estado];
@@ -57,11 +43,6 @@ function varianteEstadoDonacion(estado) {
         return variantesEstadoDonacion[estado];
     }
     return 'neutral';
-}
-
-function formatearFecha(fecha) {
-    const partes = fecha.split('-');
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
 function recargarDonaciones() {
