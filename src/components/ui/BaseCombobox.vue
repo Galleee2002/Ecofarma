@@ -164,7 +164,7 @@ const clases = computed(() => {
 });
 
 function clasesOpcion(indice) {
-    const base = 'w-full cursor-pointer px-3 py-2 text-left font-sans text-sm text-foreground';
+    const base = 'flex min-h-11 w-full cursor-pointer items-center px-3 py-2 text-left font-sans text-sm text-foreground';
     if (indice === indiceActivo.value) {
         return `${base} bg-primary-soft`;
     }

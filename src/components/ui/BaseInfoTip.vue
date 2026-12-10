@@ -1,3 +1,8 @@
+<script>
+// Solo un ayuda abierta a la vez en toda la app: abrir una cierra la anterior.
+let cerrarAyudaActiva = null;
+</script>
+
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { Info } from '@lucide/vue';
@@ -15,22 +20,54 @@ const props = defineProps({
 
 const raiz = ref(null);
 const abierto = ref(false);
+// true cuando se abrió con click/toque: en ese caso no se cierra al sacar el puntero
+const fijado = ref(false);
 const idPanel = useId();
 
 const ariaExpanded = computed(() => {
     return abierto.value ? 'true' : 'false';
 });
 
-function abrir() {
+function cerrar() {
+    abierto.value = false;
+    fijado.value = false;
+    if (cerrarAyudaActiva === cerrar) {
+        cerrarAyudaActiva = null;
+    }
+}
+
+function mostrar() {
+    if (cerrarAyudaActiva !== null && cerrarAyudaActiva !== cerrar) {
+        cerrarAyudaActiva();
+    }
+    cerrarAyudaActiva = cerrar;
     abierto.value = true;
 }
 
-function cerrar() {
-    abierto.value = false;
+// El hover solo aplica a mouse. En táctil el navegador emite pointerenter antes del
+// click: abrir por hover ahí haría que el click siguiente lo cerrara (parpadeo).
+function alEntrarPuntero(evento) {
+    if (evento.pointerType !== 'mouse') {
+        return;
+    }
+    mostrar();
+}
+
+function alSalirPuntero(evento) {
+    if (evento.pointerType !== 'mouse' || fijado.value) {
+        return;
+    }
+    cerrar();
 }
 
 function alternar() {
-    abierto.value = !abierto.value;
+    if (abierto.value && fijado.value) {
+        cerrar();
+        return;
+    }
+    // Con mouse, un click sobre una ayuda abierta por hover la deja fijada.
+    mostrar();
+    fijado.value = true;
 }
 
 function alTecla(evento) {
@@ -39,7 +76,7 @@ function alTecla(evento) {
     }
 }
 
-function alClicDocumento(evento) {
+function alPresionarDocumento(evento) {
     if (!abierto.value || raiz.value === null) {
         return;
     }
@@ -48,12 +85,26 @@ function alClicDocumento(evento) {
     }
 }
 
+// Al desplazarse, el panel queda flotando lejos de su ícono: se cierra.
+function alDesplazar() {
+    if (abierto.value) {
+        cerrar();
+    }
+}
+
 onMounted(() => {
-    document.addEventListener('mousedown', alClicDocumento);
+    document.addEventListener('pointerdown', alPresionarDocumento);
+    window.addEventListener('scroll', alDesplazar, { passive: true, capture: true });
+    window.addEventListener('resize', alDesplazar);
 });
 
 onBeforeUnmount(() => {
-    document.removeEventListener('mousedown', alClicDocumento);
+    document.removeEventListener('pointerdown', alPresionarDocumento);
+    window.removeEventListener('scroll', alDesplazar, { capture: true });
+    window.removeEventListener('resize', alDesplazar);
+    if (cerrarAyudaActiva === cerrar) {
+        cerrarAyudaActiva = null;
+    }
 });
 </script>
 
@@ -61,12 +112,12 @@ onBeforeUnmount(() => {
     <div
         ref="raiz"
         class="relative shrink-0"
-        @mouseenter="abrir"
-        @mouseleave="cerrar"
+        @pointerenter="alEntrarPuntero"
+        @pointerleave="alSalirPuntero"
     >
         <button
             type="button"
-            class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-icon transition duration-150 ease-out hover:bg-muted/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
+            class="inline-flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-md text-icon transition duration-150 ease-out hover:bg-muted/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
             :aria-label="etiqueta"
             :aria-expanded="ariaExpanded"
             :aria-controls="idPanel"
@@ -80,8 +131,8 @@ onBeforeUnmount(() => {
                 <div
                     v-show="abierto"
                     :id="idPanel"
-                    role="tooltip"
-                    class="w-56 max-w-[calc(100vw-2rem)] rounded-md border border-line bg-surface p-3 font-sans text-sm text-foreground shadow-md sm:w-64"
+                    class="w-56 max-w-[calc(100vw-2rem)] cursor-pointer rounded-md border border-line bg-surface p-3 font-sans text-sm text-foreground shadow-md sm:w-64"
+                    @click="cerrar"
                 >
                     {{ texto }}
                 </div>

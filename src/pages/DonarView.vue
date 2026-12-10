@@ -458,7 +458,7 @@ onMounted(cargarSugerencias);
                                 />
                             </div>
                             <BaseInfoTip
-                                class="mt-7"
+                                class="mt-6"
                                 etiqueta="Qué es el principio activo"
                                 :texto="TEXTO_AYUDA_PRINCIPIO"
                             />
@@ -473,7 +473,7 @@ onMounted(cargarSugerencias);
                                 />
                             </div>
                             <BaseInfoTip
-                                class="mt-7"
+                                class="mt-6"
                                 etiqueta="Dónde encontrar la concentración"
                                 :texto="TEXTO_AYUDA_CONCENTRACION"
                             />
@@ -488,7 +488,7 @@ onMounted(cargarSugerencias);
                                 />
                             </div>
                             <BaseInfoTip
-                                class="mt-7"
+                                class="mt-6"
                                 etiqueta="Dónde encontrar la forma farmacéutica"
                                 :texto="TEXTO_AYUDA_FORMA"
                             />
@@ -503,7 +503,7 @@ onMounted(cargarSugerencias);
                                 />
                             </div>
                             <BaseInfoTip
-                                class="mt-7"
+                                class="mt-6"
                                 etiqueta="Qué es el nombre comercial"
                                 :texto="TEXTO_AYUDA_NOMBRE"
                             />
@@ -529,7 +529,7 @@ onMounted(cargarSugerencias);
                                     />
                                 </div>
                                 <BaseInfoTip
-                                    class="mt-7"
+                                    class="mt-6"
                                     etiqueta="Dónde encontrar el lote"
                                     :texto="TEXTO_AYUDA_LOTE"
                                 />
