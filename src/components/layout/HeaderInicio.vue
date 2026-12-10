@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
-import { Search, Shield, User } from '@lucide/vue';
+import { Bell, Search, User } from '@lucide/vue';
 import useAuth from '../../composables/useAuth.js';
+import useNotificaciones from '../../composables/useNotificaciones.js';
 import BaseButton from '../ui/BaseButton.vue';
 
 defineProps({
@@ -13,15 +14,19 @@ defineProps({
 
 const emit = defineEmits(['update:modelValue', 'buscar']);
 
-const { perfil } = useAuth();
+const { sesion, perfil } = useAuth();
+const { noLeidas } = useNotificaciones();
 
-const { esAdmin, saludo, inicial } = useIdentidadCabecera(perfil);
+const { saludo, inicial } = useIdentidadCabecera(perfil);
+
+const etiquetaNotificaciones = computed(() => {
+    if (noLeidas.value === 0) {
+        return 'Notificaciones';
+    }
+    return `Notificaciones, ${noLeidas.value} sin leer`;
+});
 
 function useIdentidadCabecera(perfil) {
-    const esAdmin = computed(() => {
-        return perfil.value !== null && perfil.value.rol === 'admin';
-    });
-
     const nombre = computed(() => {
         if (perfil.value === null || typeof perfil.value.name !== 'string') {
             return '';
@@ -43,7 +48,7 @@ function useIdentidadCabecera(perfil) {
         return nombre.value.charAt(0).toUpperCase();
     });
 
-    return { esAdmin, saludo, inicial };
+    return { saludo, inicial };
 }
 
 function actualizarBusqueda(evento) {
@@ -75,12 +80,15 @@ function actualizarBusqueda(evento) {
             </div>
 
             <RouterLink
-                v-if="esAdmin"
-                :to="{ name: 'admin-donaciones' }"
-                class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-icon shadow-sm transition duration-150 ease-out hover:bg-primary-soft/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-icon motion-reduce:transition-none"
-                aria-label="Panel de administración"
+                v-if="sesion !== null"
+                :to="{ name: 'notificaciones' }"
+                class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-icon shadow-sm transition duration-150 ease-out hover:bg-primary-soft/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-icon motion-reduce:transition-none"
+                :aria-label="etiquetaNotificaciones"
             >
-                <Shield :size="20" stroke-width="1.75" aria-hidden="true" />
+                <Bell :size="20" stroke-width="1.75" aria-hidden="true" />
+                <span v-if="noLeidas > 0" class="insignia-contador" aria-hidden="true">
+                    {{ noLeidas > 9 ? '9+' : noLeidas }}
+                </span>
             </RouterLink>
         </div>
 

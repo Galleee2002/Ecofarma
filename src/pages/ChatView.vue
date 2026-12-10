@@ -4,6 +4,7 @@ import { ChevronLeft, LoaderCircle, Send } from '@lucide/vue';
 import { useRoute } from 'vue-router';
 import useAuth from '../composables/useAuth.js';
 import useMensajes from '../composables/useMensajes.js';
+import useNotificaciones from '../composables/useNotificaciones.js';
 import useSolicitudes from '../composables/useSolicitudes.js';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
@@ -19,6 +20,7 @@ const { sesion, perfil } = useAuth();
 const { mensajes, solicitud, nombreOtro, cargando, enviando, error, errorEnvio, cargarChat, enviarMensaje } = useMensajes();
 const { confirmando, errorConfirmar, mensajeConfirmar, cancelando, errorCancelar, mensajeCancelar, confirmarEntrega, cancelarSolicitud } =
     useSolicitudes();
+const { marcarDeSolicitud } = useNotificaciones();
 
 const { cuentaSuspendida, puedeEscribir, esDonante, tituloChat, esPropio, formatearFecha } = useChatEstado(
     sesion,
@@ -220,6 +222,8 @@ function useChatAcciones(route, sesion, cargarChat, confirmarEntrega, cancelarSo
 
 onMounted(() => {
     cargarChat(route.params.solicitudId, sesion.value.user.id);
+    // Abrir el chat cuenta como haber visto sus avisos.
+    marcarDeSolicitud(route.params.solicitudId);
 });
 </script>
 

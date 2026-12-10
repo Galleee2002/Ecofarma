@@ -76,6 +76,12 @@ const routes = [
         meta: { requiereSesion: true },
     },
     {
+        path: '/notificaciones',
+        name: 'notificaciones',
+        component: () => import('../pages/NotificacionesView.vue'),
+        meta: { requiereSesion: true },
+    },
+    {
         path: '/adheridos',
         name: 'adheridos',
         component: () => import('../pages/AdheridosView.vue'),

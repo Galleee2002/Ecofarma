@@ -1,13 +1,17 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronRight, CircleUserRound, HandHeart, Heart, LogOut } from '@lucide/vue';
+import { ChevronRight, CircleUserRound, HandHeart, Heart, LogOut, Shield } from '@lucide/vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseH1 from '../components/ui/BaseH1.vue';
 import ModalExito from '../components/ui/ModalExito.vue';
 import useAuth from '../composables/useAuth.js';
 
+const { perfil } = useAuth();
 const { modalAbierto, cerrandoSesion, abrirModal, confirmarCerrarSesion } = useCerrarSesion();
+
+// El acceso al panel admin vive acá (antes estaba en el header de Inicio, donde ahora va la campanita).
+const esAdmin = computed(() => perfil.value !== null && perfil.value.rol === 'admin');
 
 const secciones = [
     { nombre: 'perfil-datos', etiqueta: 'Mis datos', icono: CircleUserRound },
@@ -60,6 +64,13 @@ function useCerrarSesion() {
                     <RouterLink :to="{ name: seccion.nombre }" class="fila-menu text-foreground">
                         <component :is="seccion.icono" :size="24" stroke-width="1.75" class="shrink-0" aria-hidden="true" />
                         <span class="min-w-0 flex-1">{{ seccion.etiqueta }}</span>
+                        <ChevronRight :size="20" class="shrink-0 text-muted" aria-hidden="true" />
+                    </RouterLink>
+                </li>
+                <li v-if="esAdmin">
+                    <RouterLink :to="{ name: 'admin-donaciones' }" class="fila-menu text-foreground">
+                        <Shield :size="24" stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+                        <span class="min-w-0 flex-1">Panel de administración</span>
                         <ChevronRight :size="20" class="shrink-0 text-muted" aria-hidden="true" />
                     </RouterLink>
                 </li>

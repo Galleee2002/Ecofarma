@@ -117,7 +117,8 @@ Deno.serve(async function (req) {
 
   const { data: cancelada, error: errorCancelar } = await supabase
     .from('solicitudes')
-    .update({ estado: 'cancelado' })
+    // cancelada_por le dice al trigger de notificaciones a quién no avisar.
+    .update({ estado: 'cancelado', cancelada_por: usuario.id })
     .eq('id', solicitudId)
     .eq('estado', estadoAnterior)
     .select('id')
@@ -146,7 +147,7 @@ Deno.serve(async function (req) {
     }
     const { error: errorRevertir } = await supabase
       .from('solicitudes')
-      .update({ estado: estadoAnterior })
+      .update({ estado: estadoAnterior, cancelada_por: null })
       .eq('id', solicitudId)
       .eq('estado', 'cancelado');
     if (errorRevertir) {
