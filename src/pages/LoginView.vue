@@ -72,6 +72,9 @@ function useLoginForm(route, router, iniciarSesion, mostrarAviso) {
                             autocomplete="current-password"
                             required
                         />
+                        <RouterLink :to="{ name: 'olvide-contrasena' }" class="self-end text-primary">
+                            ¿Olvidaste tu contraseña?
+                        </RouterLink>
                         <BaseAlert v-if="error !== ''" variant="error" :message="error" />
                         <BaseButton type="submit" variant="primary" class="w-full" :loading="cargando">
                             {{ cargando ? 'Ingresando...' : 'Iniciar sesión' }}

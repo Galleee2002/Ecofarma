@@ -24,8 +24,14 @@ export function traducirError(errorAuth, mensajePorDefecto) {
     if (errorAuth.code === 'over_request_rate_limit') {
         return 'Hiciste demasiados intentos. Esperá unos minutos y volvé a probar.';
     }
-    if (errorAuth.code === 'unexpected_failure') {
-        return 'No pudimos crear la cuenta. Verificá que el DNI no esté registrado.';
+    if (errorAuth.code === 'over_email_send_rate_limit') {
+        return 'Se enviaron demasiados mails. Esperá unos minutos y volvé a probar.';
+    }
+    if (errorAuth.code === 'same_password') {
+        return 'La contraseña nueva tiene que ser distinta a la anterior.';
+    }
+    if (errorAuth.code === 'session_not_found' || errorAuth.code === 'session_expired') {
+        return 'El enlace venció. Pedí uno nuevo para cambiar tu contraseña.';
     }
     if (errorAuth.status === 0) {
         return 'No pudimos conectarnos con el servidor. Revisá tu conexión e intentá de nuevo.';
@@ -67,6 +73,28 @@ export function validarRegistro(datos) {
 
     if (datos.aceptoDdjj !== true) {
         return 'Para registrarte tenés que aceptar los Términos y la Declaración Jurada.';
+    }
+
+    return '';
+}
+
+/**
+ * Valida la nueva contraseña del formulario de restablecimiento.
+ * @param {string} password
+ * @param {string} confirmacion
+ * @returns {string} Mensaje de error, o `""` si los datos son válidos.
+ */
+export function validarNuevaContrasena(password, confirmacion) {
+    if (password === '' || confirmacion === '') {
+        return 'Completá los dos campos para cambiar tu contraseña.';
+    }
+
+    if (password.length < 6) {
+        return 'La contraseña debe tener al menos 6 caracteres.';
+    }
+
+    if (password !== confirmacion) {
+        return 'Las contraseñas no coinciden.';
     }
 
     return '';
@@ -119,6 +147,28 @@ export async function iniciarSesionUsuario(email, password) {
         email: email.trim(),
         password: password,
     });
+}
+
+/**
+ * Pide a Supabase Auth que mande el mail de recuperación de contraseña.
+ * El enlace del mail lleva a `/restablecer-contrasena` del mismo sitio desde el que se pide.
+ * Si el email no tiene cuenta, Supabase responde igual sin error.
+ * @param {string} email
+ * @returns {Promise<{ data: object, error: object | null }>}
+ */
+export async function solicitarRecuperacionContrasena(email) {
+    return supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/restablecer-contrasena`,
+    });
+}
+
+/**
+ * Cambia la contraseña del usuario con sesión activa (la de recuperación o la normal).
+ * @param {string} password
+ * @returns {Promise<{ data: object, error: object | null }>}
+ */
+export async function actualizarContrasena(password) {
+    return supabase.auth.updateUser({ password });
 }
 
 /**

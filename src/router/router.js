@@ -42,6 +42,18 @@ const routes = [
         meta: { soloInvitados: true },
     },
     {
+        path: '/olvide-contrasena',
+        name: 'olvide-contrasena',
+        component: () => import('../pages/OlvideContrasenaView.vue'),
+        meta: { soloInvitados: true },
+    },
+    {
+        // Sin soloInvitados: el enlace del mail crea una sesión y el guard la mandaría al catálogo.
+        path: '/restablecer-contrasena',
+        name: 'restablecer-contrasena',
+        component: () => import('../pages/RestablecerContrasenaView.vue'),
+    },
+    {
         path: '/terminos',
         name: 'terminos',
         component: () => import('../pages/TerminosView.vue'),
