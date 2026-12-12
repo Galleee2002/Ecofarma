@@ -22,6 +22,7 @@ const { pagina, total, visibles } = usePaginacion(donacionesFiltradas, () => {
 
 const filtros = [
     { valor: 'en_revision', etiqueta: 'En revisión' },
+    { valor: 'receta_pendiente', etiqueta: 'Receta pendiente' },
     { valor: 'publicadas', etiqueta: 'Publicadas' },
     { valor: 'rechazadas', etiqueta: 'Rechazadas' },
     { valor: 'todas', etiqueta: 'Todas' },
@@ -34,7 +35,7 @@ onMounted(cargarDonaciones);
     <section class="flex flex-col gap-4">
         <header class="flex flex-col gap-1">
             <BaseH1 class="text-balance">Donaciones</BaseH1>
-            <p class="text-pretty text-muted">Revisá las donaciones que no coinciden con el vademécum y moderá las publicadas.</p>
+            <p class="text-pretty text-muted">Revisá las donaciones que no coinciden con el vademécum, validá las recetas y moderá las publicadas.</p>
         </header>
 
         <BaseInput
@@ -80,8 +81,8 @@ onMounted(cargarDonaciones);
                             <p class="text-sm text-muted">Cantidad: {{ donacion.cantidad_disponible }}</p>
                             <p class="text-sm text-icon">Vence: {{ formatearFecha(donacion.fecha_vencimiento) }}</p>
                         </div>
-                        <BaseStatus :variant="variantesEstadoDonacion[donacion.estado] ?? 'neutral'">
-                            {{ textosEstadoDonacion[donacion.estado] ?? donacion.estado }}
+                        <BaseStatus :variant="variantesEstadoDonacion[donacion.estado_visible] ?? 'neutral'">
+                            {{ textosEstadoDonacion[donacion.estado_visible] ?? donacion.estado_visible }}
                         </BaseStatus>
                         <RouterLink
                             :to="{ name: 'admin-donacion-detalle', params: { id: donacion.id } }"

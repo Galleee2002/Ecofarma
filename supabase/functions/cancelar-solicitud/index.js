@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const MENSAJE_ERROR_GENERAL = 'No pudimos cancelar la solicitud. Intentá de nuevo en unos minutos.';
-const ESTADOS_ACTIVOS = ['pendiente_coordinacion', 'en_camino'];
+const ESTADOS_ACTIVOS = ['pendiente_receta', 'pendiente_coordinacion', 'en_camino'];
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
