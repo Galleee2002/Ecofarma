@@ -7,7 +7,8 @@ import {
     marcarTodasLeidas,
     suscribirNotificaciones,
 } from '../services/notificaciones.js';
-import { titulosNotificacion } from '../constants/tiposNotificacion.js';
+import { tiposQueCambianPerfil, tiposSinToast, titulosNotificacion } from '../constants/tiposNotificacion.js';
+import useAuth from './useAuth.js';
 import useToast from './useToast.js';
 
 // Estado a nivel módulo (singleton, como useAuth y useToast): App.vue lo inicia al loguearse
@@ -35,6 +36,7 @@ function marcarLocalmente(condicion) {
 
 export default function useNotificaciones() {
     const toast = useToast();
+    const { recargarPerfil } = useAuth();
 
     function agregarNotificacion(notificacion) {
         if (notificaciones.value.some((item) => item.id === notificacion.id)) {
@@ -43,9 +45,17 @@ export default function useNotificaciones() {
 
         notificaciones.value.unshift(notificacion);
 
+        // El guard del router decide con el perfil cargado: si cambió el estado del DNI, se vuelve a pedir.
+        if (tiposQueCambianPerfil.includes(notificacion.tipo)) {
+            recargarPerfil();
+        }
+
         // Si el usuario ya está mirando ese chat no hace falta avisarle: queda leída.
         if (estaEnElChat(notificacion.solicitud_id)) {
             marcarLeida(notificacion.id);
+            return;
+        }
+        if (tiposSinToast.includes(notificacion.tipo)) {
             return;
         }
         toast.info(notificacion.mensaje, { title: titulosNotificacion[notificacion.tipo] });

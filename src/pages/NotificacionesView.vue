@@ -1,32 +1,61 @@
 <script setup>
-import { ChevronLeft } from '@lucide/vue';
+import { ArrowLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
-import BaseCard from '../components/ui/BaseCard.vue';
 import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 import useNotificaciones from '../composables/useNotificaciones.js';
-import { iconosNotificacion, titulosNotificacion } from '../constants/tiposNotificacion.js';
+import {
+    iconosNotificacion,
+    rutasNotificacion,
+    subtitulosNotificacion,
+    titulosNotificacion,
+} from '../constants/tiposNotificacion.js';
+import { formatearTiempoRelativo } from '../lib/fechas.js';
 
 const { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodas } = useNotificaciones();
 
 function formatearFechaHora(fecha) {
     return new Date(fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 }
+
+// Los avisos de una solicitud abren su chat; el resto, la pantalla donde se resuelve.
+function destino(notificacion) {
+    if (notificacion.solicitud_id !== null) {
+        return { name: 'chat-solicitud', params: { solicitudId: notificacion.solicitud_id } };
+    }
+    return { name: rutasNotificacion[notificacion.tipo] ?? 'home' };
+}
 </script>
 
 <template>
     <main class="min-h-[calc(100dvh-5.5rem)] bg-background">
-        <div class="pagina-media">
-            <header class="perfil-entrada flex flex-col gap-1">
-                <RouterLink :to="{ name: 'home' }" class="boton-volver-circular mb-2" aria-label="Volver al inicio">
-                    <ChevronLeft :size="22" aria-hidden="true" />
+        <div class="mx-auto flex w-full max-w-3xl flex-col pb-8">
+            <header class="perfil-entrada flex items-center gap-4 px-6 pt-8 pb-6">
+                <RouterLink
+                    :to="{ name: 'home' }"
+                    class="boton-volver-circular self-center bg-primary-soft"
+                    aria-label="Volver al inicio"
+                >
+                    <ArrowLeft :size="22" aria-hidden="true" />
                 </RouterLink>
-                <BaseH1 class="text-balance">Notificaciones</BaseH1>
-                <p class="text-pretty text-muted">Enterate de los pedidos, mensajes y entregas de tus medicamentos.</p>
+                <div class="min-w-0">
+                    <BaseH1 class="text-balance text-foreground">Notificaciones</BaseH1>
+                    <p v-if="cargando || error !== ''" class="text-pretty text-muted">
+                        Enterate de los pedidos, mensajes y entregas de tus medicamentos.
+                    </p>
+                    <p v-else-if="noLeidas === 0" class="text-pretty text-muted">No tenés notificaciones nuevas.</p>
+                    <p v-else class="text-pretty text-muted">
+                        Tenés
+                        <span class="font-semibold text-primary">
+                            {{ noLeidas }} {{ noLeidas === 1 ? 'notificación' : 'notificaciones' }}
+                        </span>
+                        {{ noLeidas === 1 ? 'nueva' : 'nuevas' }}
+                    </p>
+                </div>
             </header>
 
-            <BaseCard variant="surface" padding="md" class="perfil-entrada perfil-entrada-2 rounded-lg shadow-md sm:p-8">
+            <section class="perfil-entrada perfil-entrada-2 px-6" aria-label="Lista de notificaciones">
                 <LoadingContext :loading="cargando" mensaje="Cargando tus notificaciones...">
                     <BaseAlert v-if="error !== ''" variant="error" :message="error" />
                     <BaseAlert
@@ -34,49 +63,75 @@ function formatearFechaHora(fecha) {
                         variant="info"
                         message="Todavía no tenés notificaciones."
                     />
-                    <div v-else class="flex flex-col gap-4">
-                        <BaseButton
-                            v-if="noLeidas > 0"
-                            variant="ghost"
-                            size="sm"
-                            class="self-end"
-                            @click="marcarTodas"
-                        >
-                            Marcar todas como leídas
-                        </BaseButton>
+                    <template v-else>
+                        <div v-if="noLeidas > 0" class="mb-3 flex justify-end">
+                            <BaseButton variant="ghost" size="sm" @click="marcarTodas">
+                                Marcar todas como leídas
+                            </BaseButton>
+                        </div>
 
-                        <ol class="flex flex-col gap-3">
+                        <ol
+                            class="-mx-6 divide-y divide-line border-y border-line sm:mx-0 sm:overflow-hidden sm:rounded-lg sm:border"
+                        >
                             <li v-for="notificacion in notificaciones" :key="notificacion.id">
                                 <RouterLink
-                                    :to="{ name: 'chat-solicitud', params: { solicitudId: notificacion.solicitud_id } }"
-                                    class="flex items-start gap-3 rounded-md border p-4 shadow-sm transition duration-150 ease-out hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
-                                    :class="notificacion.leida ? 'border-line bg-surface' : 'border-primary-soft bg-primary-soft/40'"
+                                    :to="destino(notificacion)"
+                                    class="fila-notificacion"
+                                    :class="
+                                        notificacion.leida
+                                            ? 'border-l-transparent bg-background hover:bg-surface'
+                                            : 'border-l-primary-soft bg-surface hover:bg-background'
+                                    "
                                     @click="marcarLeida(notificacion.id)"
                                 >
-                                    <component
-                                        :is="iconosNotificacion[notificacion.tipo]"
-                                        :size="22"
-                                        stroke-width="1.75"
-                                        class="mt-0.5 shrink-0 text-icon"
-                                        aria-hidden="true"
-                                    />
-                                    <div class="min-w-0 flex-1">
-                                        <h2 class="text-base text-primary">{{ titulosNotificacion[notificacion.tipo] }}</h2>
-                                        <p class="text-pretty break-words text-foreground">{{ notificacion.mensaje }}</p>
-                                        <p class="mt-1 text-sm text-muted">{{ formatearFechaHora(notificacion.created_at) }}</p>
-                                    </div>
                                     <span
-                                        v-if="!notificacion.leida"
-                                        class="mt-2 size-2.5 shrink-0 rounded-full bg-secondary"
+                                        class="flex size-12 shrink-0 items-center justify-center rounded-full"
+                                        :class="
+                                            notificacion.leida
+                                                ? 'bg-primary-soft/50 text-primary/70'
+                                                : 'bg-primary-soft text-primary'
+                                        "
+                                        aria-hidden="true"
                                     >
-                                        <span class="sr-only">Sin leer</span>
+                                        <component
+                                            :is="iconosNotificacion[notificacion.tipo]"
+                                            :size="24"
+                                            stroke-width="1.75"
+                                        />
                                     </span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h2 class="min-w-0 text-balance text-base font-bold text-primary">
+                                                <span v-if="!notificacion.leida" class="sr-only">Sin leer. </span>
+                                                {{ titulosNotificacion[notificacion.tipo] }}
+                                            </h2>
+                                            <time
+                                                :datetime="notificacion.created_at"
+                                                :title="formatearFechaHora(notificacion.created_at)"
+                                                class="shrink-0 pt-0.5 text-sm italic text-muted"
+                                            >
+                                                {{ formatearTiempoRelativo(notificacion.created_at) }}
+                                            </time>
+                                        </div>
+                                        <p
+                                            class="text-sm font-semibold"
+                                            :class="notificacion.leida ? 'text-foreground/70' : 'text-primary/80'"
+                                        >
+                                            {{ subtitulosNotificacion[notificacion.tipo] }}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-pretty wrap-break-word"
+                                            :class="notificacion.leida ? 'text-foreground/70' : 'text-foreground'"
+                                        >
+                                            {{ notificacion.mensaje }}
+                                        </p>
+                                    </div>
                                 </RouterLink>
                             </li>
                         </ol>
-                    </div>
+                    </template>
                 </LoadingContext>
-            </BaseCard>
+            </section>
         </div>
     </main>
 </template>
