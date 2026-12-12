@@ -164,6 +164,11 @@
         @apply flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left font-sans text-base transition duration-150 ease-out hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transition-none sm:px-6;
     }
 
+    /* Selector de monto: opciones con borde fino; la elegida se marca con el color primario. */
+    .opcion-monto {
+        @apply flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-line bg-surface px-4 text-center font-heading text-base font-bold text-foreground transition duration-150 ease-out select-none hover:border-primary peer-checked:border-primary peer-checked:text-primary peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface motion-reduce:transition-none;
+    }
+
     .perfil-entrada {
         animation: perfil-entrar 420ms ease-out both;
     }

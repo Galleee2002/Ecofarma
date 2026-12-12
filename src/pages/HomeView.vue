@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import AportarModulo from '../components/aportes/AportarModulo.vue';
 import HeaderInicio from '../components/layout/HeaderInicio.vue';
 import LugaresAdheridos from '../components/layout/LugaresAdheridos.vue';
 import MedicamentoCard from '../components/medicamentos/MedicamentoCard.vue';
@@ -61,5 +62,7 @@ onMounted(cargarMedicamentos);
         </section>
 
         <LugaresAdheridos />
+
+        <AportarModulo />
     </main>
 </template>

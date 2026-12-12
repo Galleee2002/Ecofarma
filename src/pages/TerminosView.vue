@@ -71,6 +71,12 @@ function volver() {
                         donación.
                     </p>
                     <p class="text-foreground">
+                        Los aportes en dinero a ecofarma son voluntarios, se realizan a través de Mercado Pago y no son
+                        condición para donar ni para solicitar medicamentos. No modifican el carácter gratuito de las
+                        donaciones. En esta versión de demostración funcionan en un entorno de prueba, sin movimiento
+                        de dinero real.
+                    </p>
+                    <p class="text-foreground">
                         La utilización de ecofarma deberá responder exclusivamente a los fines altruistas y solidarios
                         para los cuales fue creada la plataforma.
                     </p>

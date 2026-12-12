@@ -87,6 +87,11 @@ const routes = [
         component: () => import('../pages/AdheridosView.vue'),
     },
     {
+        path: '/aporte/resultado',
+        name: 'aporte-resultado',
+        component: () => import('../pages/AporteResultadoView.vue'),
+    },
+    {
         path: '/donar',
         name: 'donar',
         component: () => import('../pages/DonarView.vue'),
