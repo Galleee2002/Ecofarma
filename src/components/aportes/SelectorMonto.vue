@@ -18,7 +18,7 @@ const nombre = useId();
 <template>
     <fieldset class="m-0 min-w-0 border-0 p-0">
         <legend class="sr-only">Elegí cuánto querés aportar</legend>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="grid grid-cols-4 gap-2">
             <label v-for="monto in MONTOS_SUGERIDOS" :key="monto" class="block">
                 <input
                     type="radio"

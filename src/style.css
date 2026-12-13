@@ -164,9 +164,57 @@
         @apply flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left font-sans text-base transition duration-150 ease-out hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transition-none sm:px-6;
     }
 
-    /* Selector de monto: opciones con borde fino; la elegida se marca con el color primario. */
+    .aporte-panel {
+        @apply relative -mx-6 max-w-none overflow-hidden bg-primary sm:mx-0 sm:max-w-3xl sm:rounded-[1.75rem];
+    }
+
+    .aporte-hero {
+        @apply relative px-5 pt-7 pb-5 sm:px-7 sm:pt-9;
+    }
+
+    .aporte-titulo {
+        @apply font-heading text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[0.98] font-bold tracking-tight text-white;
+    }
+
+    .aporte-titulo-verde {
+        @apply text-[#C6F0D8] italic;
+    }
+
+    .aporte-regla {
+        @apply mt-3.5 mb-3.5 block h-[3px] w-11 rounded-full bg-[#C6F0D8];
+    }
+
+    .aporte-bajada {
+        @apply font-sans text-[0.95rem] leading-snug text-white sm:text-base;
+    }
+
+    .aporte-nota {
+        @apply text-xs leading-relaxed text-[#E7F2FA];
+    }
+
+    .campo-monto {
+        @apply flex min-h-14 items-center gap-3 rounded-full border border-white bg-white px-5 shadow-[0_10px_24px_rgb(33_91_141/0.06)] transition duration-150 ease-out focus-within:ring-2 focus-within:ring-[#043C79]/20 motion-reduce:transition-none;
+    }
+
+    .campo-monto-signo {
+        @apply font-sans text-xl font-semibold text-[#5A6FA2];
+    }
+
+    .campo-monto-divisor {
+        @apply h-6 w-px shrink-0 bg-[#D3D9E6];
+    }
+
+    .campo-monto-input {
+        @apply min-w-0 flex-1 border-0 bg-transparent font-sans text-base text-[#043C79] outline-none placeholder:text-[#A9B3C7];
+    }
+
+    /* Pastillas de monto: fondo salvia; la elegida se marca un poco más oscura. */
     .opcion-monto {
-        @apply flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-line bg-surface px-4 text-center font-heading text-base font-bold text-foreground transition duration-150 ease-out select-none hover:border-primary peer-checked:border-primary peer-checked:text-primary peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface motion-reduce:transition-none;
+        @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-[#DBECE5] px-1 text-center font-sans text-[clamp(0.68rem,2.5vw,0.9rem)] leading-none font-semibold whitespace-nowrap text-[#043C79] transition duration-150 ease-out select-none hover:bg-[#D0E6DB] peer-checked:bg-[#C5E0D2] peer-checked:ring-1 peer-checked:ring-[#9FCBB4] peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-primary motion-reduce:transition-none;
+    }
+
+    .boton-aportar {
+        @apply inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border-0 bg-white px-6 font-sans text-lg font-semibold text-primary shadow-[0_10px_22px_rgb(0_0_0/0.16)] transition duration-150 ease-out select-none hover:bg-[#F4F8FB] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
     }
 
     .perfil-entrada {
