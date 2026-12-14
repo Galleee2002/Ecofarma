@@ -173,48 +173,47 @@
     }
 
     .aporte-titulo {
-        @apply font-heading text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[0.98] font-bold tracking-tight text-white;
+        @apply font-heading text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[0.98] font-bold tracking-tight text-surface;
     }
 
     .aporte-titulo-verde {
-        @apply text-[#C6F0D8] italic;
+        @apply text-success;
     }
 
     .aporte-regla {
-        @apply mt-3.5 mb-3.5 block h-[3px] w-11 rounded-full bg-[#C6F0D8];
+        @apply mt-3.5 mb-3.5 block h-[3px] w-11 rounded-full bg-success;
     }
 
     .aporte-bajada {
-        @apply font-sans text-[0.95rem] leading-snug text-white sm:text-base;
+        @apply font-sans text-[0.95rem] leading-snug text-surface/80 sm:text-base;
     }
 
     .aporte-nota {
-        @apply text-xs leading-relaxed text-[#E7F2FA];
+        @apply text-xs leading-relaxed text-primary-soft;
     }
 
     .campo-monto {
-        @apply flex min-h-14 items-center gap-3 rounded-full border border-white bg-white px-5 shadow-[0_10px_24px_rgb(33_91_141/0.06)] transition duration-150 ease-out focus-within:ring-2 focus-within:ring-[#043C79]/20 motion-reduce:transition-none;
+        @apply flex min-h-14 items-center gap-3 rounded-full border border-surface bg-surface px-5 shadow-md transition duration-150 ease-out focus-within:ring-2 focus-within:ring-primary motion-reduce:transition-none;
     }
 
     .campo-monto-signo {
-        @apply font-sans text-xl font-semibold text-[#5A6FA2];
+        @apply font-sans text-xl font-semibold text-primary;
     }
 
     .campo-monto-divisor {
-        @apply h-6 w-px shrink-0 bg-[#D3D9E6];
+        @apply h-6 w-px shrink-0 bg-line;
     }
 
     .campo-monto-input {
-        @apply min-w-0 flex-1 border-0 bg-transparent font-sans text-base text-[#043C79] outline-none placeholder:text-[#A9B3C7];
+        @apply min-w-0 flex-1 border-0 bg-transparent font-sans text-base text-foreground outline-none placeholder:text-muted;
     }
 
-    /* Pastillas de monto: fondo salvia; la elegida se marca un poco más oscura. */
     .opcion-monto {
-        @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-[#DBECE5] px-1 text-center font-sans text-[clamp(0.68rem,2.5vw,0.9rem)] leading-none font-semibold whitespace-nowrap text-[#043C79] transition duration-150 ease-out select-none hover:bg-[#D0E6DB] peer-checked:bg-[#C5E0D2] peer-checked:ring-1 peer-checked:ring-[#9FCBB4] peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-primary motion-reduce:transition-none;
+        @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-primary-soft px-1 text-center font-sans text-[clamp(0.68rem,2.5vw,0.9rem)] leading-none font-semibold whitespace-nowrap text-primary transition duration-150 ease-out select-none hover:bg-surface peer-checked:bg-success peer-checked:text-foreground peer-checked:hover:bg-success peer-focus-visible:ring-2 peer-focus-visible:ring-surface peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-primary motion-reduce:transition-none;
     }
 
     .boton-aportar {
-        @apply inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border-0 bg-white px-6 font-sans text-lg font-semibold text-primary shadow-[0_10px_22px_rgb(0_0_0/0.16)] transition duration-150 ease-out select-none hover:bg-[#F4F8FB] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+        @apply inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border-0 bg-surface px-6 font-sans text-lg font-semibold text-primary shadow-lg transition duration-150 ease-out select-none hover:bg-background focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
     }
 
     .perfil-entrada {
