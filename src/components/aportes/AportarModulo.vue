@@ -61,7 +61,7 @@ function alEnviar() {
         <div class="aporte-hero">
             <h2 id="aportar-titulo" class="aporte-titulo">
                 <span class="block">Pequeños aportes,</span>
-                <span class="aporte-titulo-verde block">grandes cambios.</span>
+                <span class="block">grandes cambios.</span>
             </h2>
             <span class="aporte-regla" aria-hidden="true"></span>
             <p class="aporte-bajada">

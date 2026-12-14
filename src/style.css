@@ -26,6 +26,7 @@
     --color-secondary: #309ae6;
     --color-icon: #309AE6;
     --color-success: #43b75d;
+    --color-success-soft: color-mix(in srgb, var(--color-success) 28%, white);
     --color-danger: #ff3c3c;
     --color-warning: #ffaa00;
     --color-background: #eef4f6;
@@ -176,10 +177,6 @@
         @apply font-heading text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[0.98] font-bold tracking-tight text-surface;
     }
 
-    .aporte-titulo-verde {
-        @apply text-success;
-    }
-
     .aporte-regla {
         @apply mt-3.5 mb-3.5 block h-[3px] w-11 rounded-full bg-success;
     }
@@ -209,7 +206,7 @@
     }
 
     .opcion-monto {
-        @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-primary-soft px-1 text-center font-sans text-[clamp(0.68rem,2.5vw,0.9rem)] leading-none font-semibold whitespace-nowrap text-primary transition duration-150 ease-out select-none hover:bg-surface peer-checked:bg-success peer-checked:text-foreground peer-checked:hover:bg-success peer-focus-visible:ring-2 peer-focus-visible:ring-surface peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-primary motion-reduce:transition-none;
+        @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-primary-soft px-1 text-center font-sans text-[clamp(0.68rem,2.5vw,0.9rem)] leading-none font-semibold whitespace-nowrap text-primary transition duration-150 ease-out select-none hover:bg-surface peer-checked:bg-success-soft peer-checked:text-foreground peer-checked:hover:bg-success-soft peer-focus-visible:ring-2 peer-focus-visible:ring-surface peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-primary motion-reduce:transition-none;
     }
 
     .boton-aportar {
