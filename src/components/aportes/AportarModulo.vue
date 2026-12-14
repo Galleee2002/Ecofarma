@@ -51,27 +51,23 @@ function alEnviar() {
 </script>
 
 <template>
-    <section
+    <form
         id="aportar"
         class="aporte-panel"
         aria-labelledby="aportar-titulo"
+        novalidate
+        @submit.prevent="alEnviar"
     >
         <div class="aporte-hero">
-            <div class="relative z-10">
-                <h2 id="aportar-titulo" class="aporte-titulo">
-                    <span class="block">Tu aporte</span>
-                    <span class="block">ayuda</span>
-                    <span class="aporte-titulo-verde block">de verdad</span>
-                </h2>
-                <span class="aporte-regla" aria-hidden="true"></span>
-                <p class="aporte-bajada">
-                    Con tu donación, seguimos conectando medicamentos y cuidando el planeta.
-                </p>
-            </div>
-        </div>
-
-        <form class="relative z-10 flex flex-col gap-4 px-5 pt-5 pb-6 sm:px-7 sm:pb-7" novalidate @submit.prevent="alEnviar">
-            <div class="campo-monto">
+            <h2 id="aportar-titulo" class="aporte-titulo">
+                <span class="block">Pequeños aportes,</span>
+                <span class="aporte-titulo-verde block">grandes cambios.</span>
+            </h2>
+            <span class="aporte-regla" aria-hidden="true"></span>
+            <p class="aporte-bajada">
+                Con tu donación, seguimos conectando medicamentos y cuidando el planeta.
+            </p>
+            <div class="campo-monto mt-10">
                 <label class="sr-only" :for="idMonto">Monto en pesos</label>
                 <span class="campo-monto-signo" aria-hidden="true">$</span>
                 <span class="campo-monto-divisor" aria-hidden="true"></span>
@@ -89,17 +85,17 @@ function alEnviar() {
                 />
             </div>
 
-            <p v-if="opcion === OPCION_OTRO_MONTO" class="aporte-nota -mt-2">
+            <p v-if="opcion === OPCION_OTRO_MONTO" class="aporte-nota mt-2">
                 {{ pistaOtroMonto }}
             </p>
 
-            <SelectorMonto v-model="opcion" />
+            <SelectorMonto v-model="opcion" class="mt-4" />
 
-            <BaseAlert v-if="error !== ''" variant="error" :message="error" />
+            <BaseAlert v-if="error !== ''" variant="error" :message="error" class="mt-4" />
 
             <button
                 type="submit"
-                class="boton-aportar"
+                class="boton-aportar mt-4"
                 :disabled="cargando"
                 :aria-busy="cargando ? true : undefined"
             >
@@ -112,6 +108,6 @@ function alEnviar() {
                 <Heart v-else :size="18" aria-hidden="true" />
                 Donar ahora
             </button>
-        </form>
-    </section>
+        </div>
+    </form>
 </template>
