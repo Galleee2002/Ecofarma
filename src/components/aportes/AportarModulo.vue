@@ -1,27 +1,49 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { Heart, LoaderCircle } from '@lucide/vue';
 import useAportes from '../../composables/useAportes.js';
 import { MONTO_MAXIMO, MONTO_MINIMO, OPCION_OTRO_MONTO } from '../../constants/aportes.js';
 import { formatearPesos } from '../../lib/dinero.js';
 import BaseAlert from '../ui/BaseAlert.vue';
-import BaseButton from '../ui/BaseButton.vue';
-import BaseInput from '../ui/BaseInput.vue';
 import SelectorMonto from './SelectorMonto.vue';
 
 const route = useRoute();
+const idMonto = useId();
+const campoMonto = ref(null);
 
-// Si la URL trae un monto (por ejemplo al volver a intentar), se preselecciona.
-const { opcion, otroMonto, monto, montoValido, cargando, error, iniciar } = useAportes(Number(route.query.monto));
-
-const textoBoton = computed(() => {
-    if (!montoValido.value) {
-        return 'Aportar con Mercado Pago';
-    }
-    return `Aportar ${formatearPesos(monto.value)} con Mercado Pago`;
-});
+const { opcion, otroMonto, cargando, error, iniciar } = useAportes(Number(route.query.monto));
 
 const pistaOtroMonto = `Entre ${formatearPesos(MONTO_MINIMO)} y ${formatearPesos(MONTO_MAXIMO)}.`;
+
+const valorIngresado = computed(() => {
+    if (opcion.value === OPCION_OTRO_MONTO) {
+        return otroMonto.value;
+    }
+    return '';
+});
+
+watch(opcion, (valor, anterior) => {
+    if (valor !== OPCION_OTRO_MONTO) {
+        otroMonto.value = '';
+        return;
+    }
+
+    if (anterior !== OPCION_OTRO_MONTO) {
+        nextTick(() => {
+            campoMonto.value?.focus();
+        });
+    }
+});
+
+function alEscribirMonto(evento) {
+    const digitos = evento.target.value.replace(/\D/g, '').slice(0, 6);
+    evento.target.value = digitos;
+    otroMonto.value = digitos;
+    if (opcion.value !== OPCION_OTRO_MONTO) {
+        opcion.value = OPCION_OTRO_MONTO;
+    }
+}
 
 function alEnviar() {
     iniciar();
@@ -29,42 +51,63 @@ function alEnviar() {
 </script>
 
 <template>
-    <section
+    <form
         id="aportar"
-        class="flex max-w-3xl flex-col gap-4 rounded-3xl bg-surface p-4 shadow-sm sm:p-6"
+        class="aporte-panel"
         aria-labelledby="aportar-titulo"
+        novalidate
+        @submit.prevent="alEnviar"
     >
-        <div class="flex flex-col gap-1">
-            <h2 id="aportar-titulo" class="text-balance text-foreground">Colaborá con ecofarma</h2>
-            <p class="text-sm text-muted">
-                Tu aporte es voluntario y ayuda a sostener la plataforma. Los medicamentos siguen siendo gratuitos.
+        <div class="aporte-hero">
+            <h2 id="aportar-titulo" class="aporte-titulo">
+                <span class="block">Pequeños aportes,</span>
+                <span class="block">grandes cambios.</span>
+            </h2>
+            <span class="aporte-regla" aria-hidden="true"></span>
+            <p class="aporte-bajada">
+                Con tu donación, seguimos conectando medicamentos y cuidando el planeta.
             </p>
+            <div class="campo-monto mt-10">
+                <label class="sr-only" :for="idMonto">Monto en pesos</label>
+                <span class="campo-monto-signo" aria-hidden="true">$</span>
+                <span class="campo-monto-divisor" aria-hidden="true"></span>
+                <input
+                    :id="idMonto"
+                    ref="campoMonto"
+                    class="campo-monto-input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="6"
+                    placeholder="Ingresá un monto..."
+                    :value="valorIngresado"
+                    @input="alEscribirMonto"
+                />
+            </div>
+
+            <p v-if="opcion === OPCION_OTRO_MONTO" class="aporte-nota mt-2">
+                {{ pistaOtroMonto }}
+            </p>
+
+            <SelectorMonto v-model="opcion" class="mt-4" />
+
+            <BaseAlert v-if="error !== ''" variant="error" :message="error" class="mt-4" />
+
+            <button
+                type="submit"
+                class="boton-aportar mt-4"
+                :disabled="cargando"
+                :aria-busy="cargando ? true : undefined"
+            >
+                <LoaderCircle
+                    v-if="cargando"
+                    class="shrink-0 animate-spin motion-reduce:animate-none"
+                    :size="18"
+                    aria-hidden="true"
+                />
+                <Heart v-else :size="18" aria-hidden="true" />
+                Donar ahora
+            </button>
         </div>
-
-        <form class="flex flex-col gap-4" novalidate @submit.prevent="alEnviar">
-            <SelectorMonto v-model="opcion" />
-
-            <BaseInput
-                v-if="opcion === OPCION_OTRO_MONTO"
-                v-model="otroMonto"
-                label="Monto en pesos"
-                type="number"
-                inputmode="numeric"
-                step="1"
-                :min="MONTO_MINIMO"
-                :max="MONTO_MAXIMO"
-                :hint="pistaOtroMonto"
-            />
-
-            <BaseAlert v-if="error !== ''" variant="error" :message="error" />
-
-            <BaseButton type="submit" size="lg" class="w-full" :loading="cargando">
-                {{ textoBoton }}
-            </BaseButton>
-
-            <p class="text-xs text-muted">
-                Pagás en Mercado Pago. Es un entorno de prueba: no se cobra dinero real.
-            </p>
-        </form>
-    </section>
+    </form>
 </template>

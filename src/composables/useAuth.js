@@ -1,11 +1,14 @@
 import { ref } from 'vue';
 import {
+    actualizarContrasena,
     cerrarSesionUsuario,
     consultarPerfil,
     iniciarSesionUsuario,
     registrarUsuario,
+    solicitarRecuperacionContrasena,
     suscribirAuth,
     traducirError,
+    validarNuevaContrasena,
     validarRegistro,
 } from '../services/auth.js';
 import useToast from './useToast.js';
@@ -140,6 +143,11 @@ export default function useAuth() {
         cargando.value = false;
 
         if (errorRegistro) {
+            if (errorRegistro.code === 'unexpected_failure') {
+                console.error(errorRegistro);
+                error.value = 'No pudimos crear la cuenta. Verificá que el DNI no esté registrado.';
+                return false;
+            }
             error.value = traducirError(errorRegistro, 'No pudimos crear tu cuenta. Intentá de nuevo en unos minutos.');
             return false;
         }
@@ -163,6 +171,51 @@ export default function useAuth() {
 
         if (errorLogin) {
             error.value = traducirError(errorLogin, 'No pudimos iniciar sesión. Intentá de nuevo en unos minutos.');
+            return false;
+        }
+
+        return true;
+    }
+
+    async function solicitarRecuperacion(email) {
+        error.value = '';
+
+        if (email.trim() === '') {
+            error.value = 'Ingresá tu email para recibir el enlace.';
+            return false;
+        }
+
+        cargando.value = true;
+
+        const { error: errorEnvio } = await solicitarRecuperacionContrasena(email);
+
+        cargando.value = false;
+
+        if (errorEnvio) {
+            error.value = traducirError(errorEnvio, 'No pudimos enviar el mail. Intentá de nuevo en unos minutos.');
+            return false;
+        }
+
+        return true;
+    }
+
+    async function cambiarContrasena(password, confirmacion) {
+        error.value = '';
+
+        const errorValidacion = validarNuevaContrasena(password, confirmacion);
+        if (errorValidacion !== '') {
+            error.value = errorValidacion;
+            return false;
+        }
+
+        cargando.value = true;
+
+        const { error: errorCambio } = await actualizarContrasena(password);
+
+        cargando.value = false;
+
+        if (errorCambio) {
+            error.value = traducirError(errorCambio, 'No pudimos cambiar tu contraseña. Intentá de nuevo en unos minutos.');
             return false;
         }
 
@@ -197,6 +250,8 @@ export default function useAuth() {
         mostrarAviso,
         registrarse,
         iniciarSesion,
+        solicitarRecuperacion,
+        cambiarContrasena,
         cerrarSesion,
     };
 }

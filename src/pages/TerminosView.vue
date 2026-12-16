@@ -375,6 +375,11 @@ function volver() {
                         solicitar una donación propia.
                     </p>
                     <p class="text-foreground">
+                        Cuando el medicamento requiera receta, un administrador revisará la foto adjunta antes de
+                        habilitar la coordinación de la entrega. Si la rechaza, la solicitud se cancelará y la publicación
+                        volverá a estar disponible. Esta revisión no garantiza la autenticidad ni la vigencia de la receta.
+                    </p>
+                    <p class="text-foreground">
                         ecofarma no realizará directamente el transporte, almacenamiento, custodia ni entrega física de
                         los medicamentos.
                     </p>

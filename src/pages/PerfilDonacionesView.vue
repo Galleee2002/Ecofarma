@@ -110,8 +110,8 @@ onMounted(recargarDonaciones);
                                     </p>
                                     <p class="text-sm text-muted">Cantidad: {{ donacion.cantidad_disponible }}</p>
                                     <p class="text-sm text-icon">Vence: {{ formatearFecha(donacion.fecha_vencimiento) }}</p>
-                                    <BaseStatus class="mt-3" :variant="varianteEstadoDonacion(donacion.estado)">
-                                        {{ textoEstadoDonacion(donacion.estado) }}
+                                    <BaseStatus class="mt-3" :variant="varianteEstadoDonacion(donacion.estado_visible)">
+                                        {{ textoEstadoDonacion(donacion.estado_visible) }}
                                     </BaseStatus>
                                 </div>
                                 <BaseButton
@@ -131,6 +131,9 @@ onMounted(recargarDonaciones);
                                 variant="warning"
                                 :message="`Motivo del rechazo: ${donacion.motivo_rechazo}`"
                             />
+                            <p v-if="donacion.estado_visible === 'pendiente_receta'" class="mt-3 text-pretty text-sm text-muted">
+                                La solicitaron y estamos revisando la receta. Te avisamos cuando puedas coordinar la entrega.
+                            </p>
                             <RouterLink
                                 v-if="donacion.estado === 'reservado' && donacion.solicitud_id"
                                 :to="{ name: 'chat-solicitud', params: { solicitudId: donacion.solicitud_id } }"

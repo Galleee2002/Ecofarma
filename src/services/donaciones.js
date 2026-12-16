@@ -73,13 +73,15 @@ export function validarDonacion(datos, fotos) {
 }
 
 /**
- * Agrega a cada donación la solicitud activa, si existe. Si falla la consulta, devuelve las filas sin cambios.
+ * Agrega a cada donación `estado_visible` y, si el chat está habilitado, la solicitud activa.
+ * Modifica las filas recibidas. Si falla la consulta, quedan sin solicitud y con su estado original.
  * @param {object[]} filas
- * @returns {Promise<object[]>}
+ * @returns {Promise<void>}
  */
 export async function adjuntarSolicitudesActivas(filas) {
     for (const donacion of filas) {
         donacion.solicitud_id = null;
+        donacion.estado_visible = donacion.estado;
     }
 
     const idsReservados = [];
@@ -97,7 +99,7 @@ export async function adjuntarSolicitudesActivas(filas) {
         .from('solicitudes')
         .select('id, medicamento_id, estado')
         .in('medicamento_id', idsReservados)
-        .in('estado', ['pendiente_coordinacion', 'en_camino']);
+        .in('estado', ['pendiente_receta', 'pendiente_coordinacion', 'en_camino']);
 
     if (errorSolicitudes) {
         console.error(errorSolicitudes);
@@ -106,7 +108,12 @@ export async function adjuntarSolicitudesActivas(filas) {
 
     for (const donacion of filas) {
         for (const solicitud of data) {
-            if (solicitud.medicamento_id === donacion.id) {
+            if (solicitud.medicamento_id !== donacion.id) {
+                continue;
+            }
+            if (solicitud.estado === 'pendiente_receta') {
+                donacion.estado_visible = 'pendiente_receta';
+            } else {
                 donacion.solicitud_id = solicitud.id;
             }
         }
@@ -218,28 +225,45 @@ export async function eliminarDonacionEnServidor(medicamentoId) {
     return { ok: true };
 }
 
-/**
- * Lista todas las donaciones para que el administrador las modere.
- * @returns {Promise<{ data: object[] | null, error: object | null }>}
- */
-export async function listarDonacionesParaModerar() {
-    return supabase
-        .from('medicamentos')
-        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, estado, created_at')
-        .order('created_at', { ascending: false });
+// Las consultas de moderación traen en `solicitudes` solo la que espera la validación de la receta, si hay una.
+function agregarRecetaPendiente(donacion) {
+    const { solicitudes, ...datos } = donacion;
+    const solicitudReceta = solicitudes[0] ?? null;
+    return {
+        ...datos,
+        solicitud_receta: solicitudReceta,
+        estado_visible: solicitudReceta === null ? datos.estado : 'pendiente_receta',
+    };
 }
 
 /**
- * Trae una donación con las fotos, el donante y el vademécum vinculado.
+ * Lista todas las donaciones para que el administrador las modere.
+ * @returns {Promise<{ data: object[] | null, error: object | null }>} Cada una con `estado_visible` y `solicitud_receta`.
+ */
+export async function listarDonacionesParaModerar() {
+    const { data, error } = await supabase
+        .from('medicamentos')
+        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, estado, created_at, solicitudes(id)')
+        .eq('solicitudes.estado', 'pendiente_receta')
+        .order('created_at', { ascending: false });
+
+    return { data: error ? null : data.map(agregarRecetaPendiente), error };
+}
+
+/**
+ * Trae una donación con las fotos, el donante, el vademécum vinculado y la solicitud con la receta a validar.
  * @param {string} id
- * @returns {Promise<{ data: object | null, error: object | null }>}
+ * @returns {Promise<{ data: object | null, error: object | null }>} Con `estado_visible` y `solicitud_receta`.
  */
 export async function obtenerDonacionParaModerar(id) {
-    return supabase
+    const { data, error } = await supabase
         .from('medicamentos')
-        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, fotos_envase, lote, descripcion, estado, motivo_rechazo, created_at, medicamento_habilitado_id, medicamentos_habilitados(requiere_receta), profiles!medicamentos_user_id_fkey(name)')
+        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, fotos_envase, lote, descripcion, estado, motivo_rechazo, created_at, medicamento_habilitado_id, medicamentos_habilitados(requiere_receta), profiles!medicamentos_user_id_fkey(name), solicitudes(id, motivo, es_para_tercero, nombre_destinatario_final, receta_medica_url, created_at, profiles!solicitudes_receptor_id_fkey(name))')
         .eq('id', id)
+        .eq('solicitudes.estado', 'pendiente_receta')
         .maybeSingle();
+
+    return { data: error || data === null ? null : agregarRecetaPendiente(data), error };
 }
 
 /**

@@ -1,14 +1,18 @@
 import { obtenerExtension } from '../lib/archivos.js';
 import { leerMensajeDeError } from '../lib/erroresFuncion.js';
-import { borrarArchivos, obtenerUrlArchivo, subirArchivo } from './storage.js';
+import { mensajeDeErrorRpc } from '../lib/erroresRpc.js';
+import { borrarArchivos, obtenerRutaDeUrl, obtenerUrlArchivo, obtenerUrlFirmada, subirArchivo } from './storage.js';
 import { supabase } from './supabase.js';
 
 const TAMANIO_MAXIMO_RECETA = 5 * 1024 * 1024;
 const TIPOS_DE_RECETA = ['image/jpeg', 'image/png', 'image/webp'];
 const BUCKET_RECETAS = 'recetas-medicas';
+const SEGUNDOS_URL_RECETA = 30 * 60;
 const MENSAJE_ERROR_CREAR = 'No pudimos crear la solicitud. Intentá de nuevo en unos minutos.';
 const MENSAJE_ERROR_CONFIRMAR = 'No pudimos confirmar la entrega. Intentá de nuevo en unos minutos.';
 const MENSAJE_ERROR_CANCELAR = 'No pudimos cancelar la solicitud. Intentá de nuevo en unos minutos.';
+const MENSAJE_ERROR_VALIDAR_RECETA = 'No pudimos guardar la revisión de la receta. Intentá de nuevo en unos minutos.';
+const MENSAJE_RECETA_DESACTUALIZADA = 'Esta receta ya no espera revisión: la revisaron o el solicitante canceló. Recargá la página.';
 
 /**
  * Valida los datos de una solicitud y, si hace falta, la receta.
@@ -31,6 +35,10 @@ export function validarSolicitud(datos, archivoReceta) {
 
     if (datos.requiereReceta === true && archivoReceta === null) {
         return 'Este medicamento requiere la foto de una receta médica.';
+    }
+
+    if (datos.requiereReceta !== true && archivoReceta !== null) {
+        return 'Este medicamento no necesita receta.';
     }
 
     if (archivoReceta !== null) {
@@ -64,7 +72,7 @@ export async function obtenerCodigoConfirmacion(solicitudId) {
 export async function listarMisSolicitudes(userId) {
     return supabase
         .from('solicitudes')
-        .select('id, estado, created_at, fecha_entrega, es_para_tercero, nombre_destinatario_final, medicamentos(nombre_comercial, principio_activo)')
+        .select('id, estado, motivo_rechazo, created_at, fecha_entrega, es_para_tercero, nombre_destinatario_final, medicamentos(nombre_comercial, principio_activo)')
         .eq('receptor_id', userId)
         .order('created_at', { ascending: false });
 }
@@ -177,5 +185,49 @@ export async function cancelarSolicitudEnServidor(solicitudId) {
         return { ok: false, error: MENSAJE_ERROR_CANCELAR };
     }
 
+    return { ok: true };
+}
+
+/**
+ * Pide una URL temporal para ver la foto de una receta (solo el receptor y los administradores).
+ * @param {string} urlGuardada Valor de `receta_medica_url`.
+ * @returns {Promise<string>} La URL, o `""` si no se pudo firmar.
+ */
+export async function obtenerUrlReceta(urlGuardada) {
+    return obtenerUrlFirmada(obtenerRutaDeUrl(urlGuardada, BUCKET_RECETAS), BUCKET_RECETAS, SEGUNDOS_URL_RECETA);
+}
+
+/**
+ * Aprueba la receta y habilita el intercambio (RPC `aprobar_receta`, solo administradores).
+ * @param {string} solicitudId
+ * @returns {Promise<{ ok: boolean, error?: string }>}
+ */
+export async function aprobarRecetaEnServidor(solicitudId) {
+    const { data: aprobada, error } = await supabase.rpc('aprobar_receta', { p_solicitud_id: solicitudId });
+    return resultadoValidacion(aprobada, error);
+}
+
+/**
+ * Rechaza la receta: cancela la solicitud y libera el medicamento (RPC `rechazar_receta`, solo administradores).
+ * @param {string} solicitudId
+ * @param {string} motivo
+ * @returns {Promise<{ ok: boolean, error?: string }>}
+ */
+export async function rechazarRecetaEnServidor(solicitudId, motivo) {
+    const { data: rechazada, error } = await supabase.rpc('rechazar_receta', {
+        p_solicitud_id: solicitudId,
+        p_motivo: motivo.trim(),
+    });
+    return resultadoValidacion(rechazada, error);
+}
+
+function resultadoValidacion(resuelta, error) {
+    if (error) {
+        console.error(error);
+        return { ok: false, error: mensajeDeErrorRpc(error, MENSAJE_ERROR_VALIDAR_RECETA) };
+    }
+    if (!resuelta) {
+        return { ok: false, error: MENSAJE_RECETA_DESACTUALIZADA };
+    }
     return { ok: true };
 }

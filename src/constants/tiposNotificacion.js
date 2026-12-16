@@ -1,6 +1,8 @@
 import {
     BadgeCheck,
     CircleX,
+    FileCheck,
+    FileX,
     HandHeart,
     HeartHandshake,
     MessageCircle,
@@ -26,6 +28,8 @@ export const titulosNotificacion = {
     verificacion_pendiente: 'Verificación de cuenta pendiente',
     verificacion_aprobada: 'Cuenta verificada',
     verificacion_rechazada: 'Verificación rechazada',
+    receta_aprobada: 'Receta aprobada',
+    receta_rechazada: 'Receta rechazada',
 };
 
 export const subtitulosNotificacion = {
@@ -41,6 +45,8 @@ export const subtitulosNotificacion = {
     verificacion_pendiente: '¡Falta poco!',
     verificacion_aprobada: '¡Tu cuenta fue verificada!',
     verificacion_rechazada: 'Tenés que volver a enviar tu DNI',
+    receta_aprobada: '¡Ya podés coordinar la entrega!',
+    receta_rechazada: 'Tu solicitud se canceló',
 };
 
 export const iconosNotificacion = {
@@ -56,9 +62,11 @@ export const iconosNotificacion = {
     verificacion_pendiente: ShieldAlert,
     verificacion_aprobada: ShieldCheck,
     verificacion_rechazada: ShieldX,
+    receta_aprobada: FileCheck,
+    receta_rechazada: FileX,
 };
 
-// Destino de los avisos que no están ligados a una solicitud (los demás abren el chat).
+// Destino de los avisos que no abren el chat de una solicitud.
 export const rutasNotificacion = {
     donacion_aprobada: 'perfil-donaciones',
     donacion_rechazada: 'perfil-donaciones',
@@ -67,6 +75,7 @@ export const rutasNotificacion = {
     verificacion_pendiente: 'perfil',
     verificacion_aprobada: 'perfil',
     verificacion_rechazada: 'registro',
+    receta_rechazada: 'perfil-solicitudes',
 };
 
 // La pantalla donde ocurren ya confirma la acción: un toast encima sería redundante.

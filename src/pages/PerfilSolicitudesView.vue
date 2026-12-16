@@ -1,9 +1,10 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { ChevronLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
+import BaseModal from '../components/ui/BaseModal.vue';
 import BaseStatus from '../components/ui/BaseStatus.vue';
 import useAuth from '../composables/useAuth.js';
 import useSolicitudes from '../composables/useSolicitudes.js';
@@ -11,9 +12,21 @@ import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 
 const { sesion } = useAuth();
-const { solicitudes, cargando: cargandoSolicitudes, error: errorSolicitudes, cargarMisSolicitudes } = useSolicitudes();
+const {
+    solicitudes,
+    cargando: cargandoSolicitudes,
+    error: errorSolicitudes,
+    cancelando,
+    errorCancelar,
+    cargarMisSolicitudes,
+    cancelarSolicitud,
+} = useSolicitudes();
+
+const solicitudACancelar = ref(null);
+const modalCancelarAbierto = ref(false);
 
 const textosEstadoSolicitud = {
+    pendiente_receta: 'Pendiente',
     pendiente_coordinacion: 'Coordinando entrega',
     en_camino: 'En camino',
     completado: 'Entregado',
@@ -21,6 +34,7 @@ const textosEstadoSolicitud = {
 };
 
 const variantesEstadoSolicitud = {
+    pendiente_receta: 'warning',
     pendiente_coordinacion: 'warning',
     en_camino: 'info',
     completado: 'success',
@@ -47,6 +61,20 @@ function formatearFechaHora(fecha) {
 
 function recargarSolicitudes() {
     cargarMisSolicitudes(sesion.value.user.id);
+}
+
+function pedirCancelacion(solicitud) {
+    errorCancelar.value = '';
+    solicitudACancelar.value = solicitud;
+    modalCancelarAbierto.value = true;
+}
+
+async function alCancelar() {
+    const ok = await cancelarSolicitud(solicitudACancelar.value.id);
+    if (ok) {
+        modalCancelarAbierto.value = false;
+        recargarSolicitudes();
+    }
 }
 
 onMounted(recargarSolicitudes);
@@ -107,6 +135,21 @@ onMounted(recargarSolicitudes);
                                 variant="warning"
                                 message="Código no disponible. Recargá la página para intentar de nuevo."
                             />
+                            <BaseAlert
+                                v-if="solicitud.motivo_rechazo"
+                                class="mt-3"
+                                variant="warning"
+                                :message="`Rechazamos la receta. Motivo: ${solicitud.motivo_rechazo}`"
+                            />
+                            <div v-if="solicitud.estado === 'pendiente_receta'" class="mt-3 flex flex-col items-start gap-3">
+                                <p class="text-pretty text-sm text-muted">
+                                    Un administrador está revisando tu receta. Cuando la apruebe vas a ver acá el código de
+                                    retiro y el chat.
+                                </p>
+                                <BaseButton variant="danger-soft" size="sm" @click="pedirCancelacion(solicitud)">
+                                    Cancelar solicitud
+                                </BaseButton>
+                            </div>
                             <RouterLink
                                 v-if="solicitud.estado === 'pendiente_coordinacion' || solicitud.estado === 'en_camino'"
                                 :to="{ name: 'chat-solicitud', params: { solicitudId: solicitud.id } }"
@@ -118,6 +161,25 @@ onMounted(recargarSolicitudes);
                     </TransitionGroup>
                 </LoadingContext>
             </BaseCard>
+
+            <BaseModal
+                v-model:open="modalCancelarAbierto"
+                variant="danger"
+                size="sm"
+                title="Cancelar solicitud"
+                description="El medicamento vuelve a estar disponible para otra persona."
+                :locked="cancelando"
+                :close-on-backdrop="!cancelando"
+                :close-on-esc="!cancelando"
+            >
+                <BaseAlert v-if="errorCancelar !== ''" variant="error" :message="errorCancelar" />
+                <template #footer>
+                    <BaseButton variant="outline" :disabled="cancelando" @click="modalCancelarAbierto = false">
+                        No, volver
+                    </BaseButton>
+                    <BaseButton variant="danger" :loading="cancelando" @click="alCancelar">Sí, cancelar</BaseButton>
+                </template>
+            </BaseModal>
         </div>
     </main>
 </template>

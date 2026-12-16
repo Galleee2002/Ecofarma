@@ -250,6 +250,11 @@ onMounted(() => {
                     message="Tu cuenta está suspendida y no podés enviar mensajes."
                 />
                 <BaseAlert
+                    v-else-if="solicitud.estado === 'pendiente_receta'"
+                    variant="info"
+                    message="Un administrador está revisando la receta. El chat se habilita cuando la apruebe."
+                />
+                <BaseAlert
                     v-else-if="!puedeEscribir"
                     variant="info"
                     message="Esta solicitud ya no admite mensajes nuevos. Podés leer los anteriores."

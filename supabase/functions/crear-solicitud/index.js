@@ -143,8 +143,8 @@ Deno.serve(async function (req) {
     if (recetaUrl === '' || !recetaUrl.startsWith(prefijoReceta)) {
       return responder({ error: 'Este medicamento requiere la foto de una receta médica. Volvé a subirla.' }, 400);
     }
-  } else if (recetaUrl !== '' && !recetaUrl.startsWith(prefijoReceta)) {
-    return responder({ error: 'La foto de la receta no es válida. Volvé a subirla.' }, 400);
+  } else if (recetaUrl !== '') {
+    return responder({ error: 'Este medicamento no necesita receta. Recargá la página e intentá de nuevo.' }, 400);
   }
 
   const { data: reservado, error: errorReserva } = await supabase
@@ -179,7 +179,8 @@ Deno.serve(async function (req) {
       codigo_confirmacion: codigoConfirmacion,
       acepto_ddjj_receptor: true,
       fecha_aceptacion_ddjj: fechaAceptacionDdjj,
-      estado: 'pendiente_coordinacion',
+      // Con receta, un administrador la valida antes de habilitar el chat y el código de retiro.
+      estado: requiereReceta ? 'pendiente_receta' : 'pendiente_coordinacion',
     })
     .select('id')
     .single();

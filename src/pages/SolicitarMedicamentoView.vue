@@ -63,13 +63,6 @@ const puedeSolicitar = computed(() => {
     return true;
 });
 
-const hintReceta = computed(() => {
-    if (requiereReceta.value) {
-        return 'Obligatoria. JPG, PNG o WEBP, hasta 5 MB.';
-    }
-    return 'Opcional. JPG, PNG o WEBP, hasta 5 MB.';
-});
-
 function elegirReceta(archivos) {
     archivoReceta.value = archivos[0] || null;
 }
@@ -126,7 +119,9 @@ async function enviar() {
         reiniciarFormulario();
         mostrarModalExito(
             'Solicitud enviada',
-            'El código de retiro lo vas a ver en Mis solicitudes, dentro de tu perfil.',
+            requiereReceta.value
+                ? 'Un administrador va a revisar tu receta. Te avisamos cuando puedas coordinar la entrega.'
+                : 'El código de retiro lo vas a ver en Mis solicitudes, dentro de tu perfil.',
         );
     }
 }
@@ -213,11 +208,12 @@ async function enviar() {
                             <BaseFileDrop
                                 id="solicitud-receta"
                                 label="Adjuntar receta médica"
-                                :hint="hintReceta"
+                                :hint="requiereReceta ? 'Obligatoria. JPG, PNG o WEBP, hasta 5 MB.' : ''"
                                 :multiple="false"
-                                :disabled="creando"
+                                :disabled="creando || !requiereReceta"
                                 @select="elegirReceta"
                             />
+                            <BaseAlert v-if="!requiereReceta" variant="info" message="Este medicamento no necesita receta." />
                             <Transition name="solicitud-campo">
                                 <div
                                     v-if="archivoReceta !== null"

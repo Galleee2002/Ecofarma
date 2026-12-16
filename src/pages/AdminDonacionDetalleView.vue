@@ -3,6 +3,7 @@ import { computed, inject, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronLeft } from '@lucide/vue';
 import FichaMedicamento from '../components/medicamentos/FichaMedicamento.vue';
+import ValidacionReceta from '../components/medicamentos/ValidacionReceta.vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCombobox from '../components/ui/BaseCombobox.vue';
@@ -144,8 +145,8 @@ watch(
                             <dd class="text-foreground">{{ fechaPublicacion }}</dd>
                         </div>
                     </dl>
-                    <BaseStatus :variant="variantesEstadoDonacion[donacion.estado] ?? 'neutral'">
-                        {{ textosEstadoDonacion[donacion.estado] ?? donacion.estado }}
+                    <BaseStatus :variant="variantesEstadoDonacion[donacion.estado_visible] ?? 'neutral'">
+                        {{ textosEstadoDonacion[donacion.estado_visible] ?? donacion.estado_visible }}
                     </BaseStatus>
 
                     <BaseAlert
@@ -186,6 +187,12 @@ watch(
                         v-else-if="donacion.estado === 'disponible'"
                         variant="info"
                         message="Esta donación ya está publicada en el catálogo. Podés rechazarla si incumple los Términos."
+                    />
+                    <ValidacionReceta
+                        v-else-if="donacion.solicitud_receta !== null"
+                        :key="donacion.solicitud_receta.id"
+                        :solicitud="donacion.solicitud_receta"
+                        @resuelta="cargar(route.params.id)"
                     />
                     <BaseAlert v-else variant="info" message="Esta donación ya no se puede moderar." />
 

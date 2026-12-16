@@ -8,6 +8,7 @@ import BaseCard from '../components/ui/BaseCard.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import useAuth from '../composables/useAuth.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
+import FormasEcofarma from '../components/marca/FormasEcofarma.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -43,8 +44,10 @@ function useLoginForm(route, router, iniciarSesion, mostrarAviso) {
 </script>
 
 <template>
-    <main class="fondo-trama-login flex min-h-[calc(100dvh-5rem)] items-center justify-center px-4 py-6 sm:py-10">
-        <div class="flex w-full max-w-md flex-col gap-4">
+    <main class="relative flex min-h-[calc(100dvh-5rem)] items-center justify-center overflow-hidden bg-surface px-4 py-6 sm:py-10">
+        <div class="pointer-events-none fixed inset-0 bg-surface" aria-hidden="true"></div>
+        <FormasEcofarma />
+        <div class="relative z-10 flex w-full max-w-md flex-col gap-4">
             <RouterLink :to="{ name: 'catalogo' }" class="boton-volver-circular" aria-label="Volver al catálogo">
                 <ChevronLeft :size="22" aria-hidden="true" />
             </RouterLink>
@@ -72,6 +75,9 @@ function useLoginForm(route, router, iniciarSesion, mostrarAviso) {
                             autocomplete="current-password"
                             required
                         />
+                        <RouterLink :to="{ name: 'olvide-contrasena' }" class="self-end text-primary">
+                            ¿Olvidaste tu contraseña?
+                        </RouterLink>
                         <BaseAlert v-if="error !== ''" variant="error" :message="error" />
                         <BaseButton type="submit" variant="primary" class="w-full" :loading="cargando">
                             {{ cargando ? 'Ingresando...' : 'Iniciar sesión' }}

@@ -19,12 +19,13 @@ function formatearFechaHora(fecha) {
     return new Date(fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-// Los avisos de una solicitud abren su chat; el resto, la pantalla donde se resuelve.
+// Los avisos con pantalla propia van ahí; el resto de los de una solicitud abren su chat.
 function destino(notificacion) {
-    if (notificacion.solicitud_id !== null) {
+    const ruta = rutasNotificacion[notificacion.tipo];
+    if (ruta === undefined && notificacion.solicitud_id !== null) {
         return { name: 'chat-solicitud', params: { solicitudId: notificacion.solicitud_id } };
     }
-    return { name: rutasNotificacion[notificacion.tipo] ?? 'home' };
+    return { name: ruta ?? 'home' };
 }
 </script>
 

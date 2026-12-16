@@ -89,8 +89,9 @@ function irASeccion(id) {
                             solicitud una foto de la receta. Cuando sea de venta libre, este requisito no será exigible.
                         </p>
                         <p class="text-foreground">
-                            Comprendo que adjuntar la receta no implica que ecofarma haya verificado su autenticidad o
-                            vigencia.
+                            Comprendo que un administrador de ecofarma revisará la foto de la receta antes de habilitar
+                            la entrega y podrá rechazarla, en cuyo caso la solicitud se cancelará. Esta revisión se limita
+                            a la imagen adjunta y no garantiza la autenticidad ni la vigencia de la receta.
                         </p>
                         <p class="text-foreground">
                             Comprendo que solicitar un medicamento mediante ecofarma no constituye una prescripción,
@@ -264,8 +265,8 @@ function irASeccion(id) {
                         </p>
                         <p class="text-foreground">
                             En esos casos, el solicitante indica el nombre del destinatario al hacer la solicitud.
-                            ecofarma no realiza una revisión previa de estas solicitudes ni verifica la identidad del
-                            destinatario.
+                            ecofarma solo revisa previamente la foto de la receta, cuando el medicamento la requiere, y no
+                            verifica la identidad del destinatario.
                         </p>
                     </div>
 

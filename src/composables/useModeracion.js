@@ -10,7 +10,8 @@ import { listarMedicamentosHabilitados } from '../services/vademecum.js';
 
 const ESTADOS_POR_FILTRO = {
     en_revision: ['pendiente_revision'],
-    publicadas: ['disponible', 'reservado', 'entregado'],
+    receta_pendiente: ['pendiente_receta'],
+    publicadas: ['disponible', 'pendiente_receta', 'reservado', 'entregado'],
     rechazadas: ['rechazado'],
 };
 
@@ -43,7 +44,7 @@ export default function useModeracion() {
         const estados = ESTADOS_POR_FILTRO[filtroEstado.value];
 
         return donaciones.value.filter((item) => {
-            const coincideEstado = estados === undefined || estados.includes(item.estado);
+            const coincideEstado = estados === undefined || estados.includes(item.estado_visible);
             const coincideBusqueda =
                 coincidePorInicio(item.nombre_comercial, texto) || coincidePorInicio(item.principio_activo, texto);
             return coincideEstado && coincideBusqueda;
