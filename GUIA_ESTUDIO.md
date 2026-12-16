@@ -32,7 +32,7 @@ Funcionalidades de Vue y Supabase que usa Ecofarma. Cada tema: una frase y un ej
 19. [Base de datos: tablas, triggers y funciones](#base-de-datos-tablas-triggers-y-funciones)
 20. [Seguridad por filas (RLS) y permisos](#seguridad-por-filas-rls-y-permisos)
 21. [Storage (archivos)](#storage-archivos)
-22. [Realtime (chat en vivo)](#realtime-chat-en-vivo)
+22. [Realtime (chat y notificaciones en vivo)](#realtime-chat-y-notificaciones-en-vivo)
 23. [Edge Functions](#edge-functions)
 24. [Configuración y entorno local](#configuracion-y-entorno-local)
 
@@ -383,6 +383,21 @@ onUnmounted(() => {
 });
 ```
 
+### onActivated
+
+Corren cada vez que un componente guardado por `KeepAlive` vuelve a mostrarse (ahí `onMounted` no se repite).
+
+```js
+import { onActivated } from 'vue';
+
+onActivated(async () => {
+    await esperarPerfil();
+    if (necesitaFotosDni(perfil.value)) {
+        paso.value = 4;
+    }
+});
+```
+
 ---
 
 ## Esperar al momento justo
@@ -457,7 +472,7 @@ Dibujan un componente elegido en tiempo de ejecución.
 Guardan en memoria componentes ocultos para no perder su estado al cambiar de página.
 
 ```vue
-<KeepAlive :include="['DonarView', 'RegistroView']">
+<KeepAlive :include="['RegistroView', 'DonarView', 'MedicamentoDetalleView']">
     <component :is="Component" />
 </KeepAlive>
 ```
@@ -498,11 +513,20 @@ const { sesion, perfil, esperarSesionInicial } = useAuth();
 
 ### useToast
 
-Muestran una cola de notificaciones en pantalla.
+Muestran una cola de avisos temporales en pantalla.
 
 ```js
-const { mostrarToast } = useToast();
-mostrarToast({ tipo: 'exito', mensaje: 'Listo' });
+const { success, error, warning, info } = useToast();
+success('Listo');
+info('Te escribieron', { title: 'Mensaje nuevo' });
+```
+
+### useNotificaciones
+
+Mantienen la lista de notificaciones del usuario y la suscripción en vivo, compartidas por toda la app.
+
+```js
+const { notificaciones, noLeidas, marcarLeida, marcarTodas } = useNotificaciones();
 ```
 
 ### useModalExito
@@ -522,20 +546,36 @@ Cargan y modifican datos del dominio llamando a los servicios.
 const { medicamentos, cargando, cargarMedicamentos } = useMedicamentos();
 ```
 
-### useGeoref
+### useModeracion, useGestionUsuarios, useGestionVademecum
 
-Buscan provincias y localidades; cancelan pedidos al desmontar.
+Manejan las tres secciones del panel admin: donaciones, cuentas y vademécum.
 
 ```js
-const { localidades, buscarLocalidades } = useGeoref();
+const { donacionesFiltradas, busqueda, filtroEstado, cargando, error } = useModeracion();
+```
+
+### useAportes
+
+Manejan el monto de un aporte en dinero y mandan a la persona al checkout de Mercado Pago.
+
+```js
+const { opcion, otroMonto, monto, cargando, error, iniciar } = useAportes(montoInicial);
+```
+
+### useGeoref
+
+Traen provincias y localidades; descartan la respuesta si ya hay un pedido más nuevo o se desmontó el componente.
+
+```js
+const { opcionesProvincia, opcionesLocalidad, cargarLocalidadesProvincia } = useGeoref();
 ```
 
 ### usePaginacion
 
-Paginán una lista y reinician la página al cambiar un filtro.
+Paginan una lista y vuelven a la página 1 cuando cambia el filtro (segundo argumento).
 
 ```js
-const { paginaActual, irAPagina } = usePaginacion(listaFiltrada);
+const { pagina, total, visibles } = usePaginacion(listaFiltrada, busqueda);
 ```
 
 ---
@@ -625,6 +665,22 @@ Crean un enlace de navegación en el template.
 </RouterLink>
 ```
 
+### scrollBehavior
+
+Deciden dónde queda el scroll después de navegar.
+
+```js
+createRouter({
+    history: createWebHistory(),
+    routes,
+    scrollBehavior(to, from, savedPosition) {
+        if (savedPosition) return savedPosition;
+        if (to.hash) return { el: to.hash, top: 32 };
+        return { top: 0 };
+    },
+});
+```
+
 ### route.query.redirect
 
 Recuerdan a dónde ir después del login.
@@ -646,6 +702,23 @@ Hacen la app usable con teclado y lectores de pantalla mediante `role`, `aria-*`
 <dialog ref="nodoDialogo" :role="rolDialogo" aria-labelledby="titulo-modal">
     <h2 id="titulo-modal">Confirmar</h2>
 </dialog>
+```
+
+### useId
+
+Generan un `id` único por instancia, para unir un `label` o un `aria-*` con su elemento sin que se repita.
+
+```vue
+<script setup>
+import { useId } from 'vue';
+
+const id = useId();
+</script>
+
+<template>
+    <label :for="id">Email</label>
+    <input :id="id" type="email" />
+</template>
 ```
 
 ---
@@ -776,7 +849,7 @@ await supabase
 Agregan filas.
 
 ```js
-await supabase.from('solicitud_mensajes').insert({ solicitud_id, cuerpo }).select().single();
+await supabase.from('solicitud_mensajes').insert({ solicitud_id, user_id, mensaje }).select().single();
 ```
 
 ### update
@@ -787,12 +860,24 @@ Modifican filas.
 await supabase.from('profiles').update({ telefono }).eq('id', userId);
 ```
 
+### delete
+
+Borran filas; con `.select()` devuelven las borradas, así se sabe si realmente se borró algo.
+
+```js
+const { data: filas } = await supabase
+    .from('medicamentos_habilitados')
+    .delete()
+    .eq('id', id)
+    .select('id');
+```
+
 ### eq, in, gte, order
 
 Filtran y ordenan resultados.
 
 ```js
-.await supabase
+await supabase
     .from('medicamentos')
     .select('*')
     .eq('estado', 'disponible')
@@ -861,13 +946,41 @@ Borran la donación (y solicitudes canceladas) y devuelven las URLs de las fotos
 await supabase.rpc('eliminar_donacion', { p_medicamento_id: id });
 ```
 
+### aprobar_donacion y rechazar_donacion
+
+Resuelven una donación desde el panel; solo las puede ejecutar un admin.
+
+```js
+await supabase.rpc('aprobar_donacion', { p_medicamento_id: id, p_habilitado_id: habilitadoId });
+await supabase.rpc('rechazar_donacion', { p_medicamento_id: id, p_motivo: motivo });
+```
+
+### listar_usuarios, cambiar_suspension_usuario y cambiar_rol_usuario
+
+Listan y administran cuentas desde el panel; también exigen ser admin.
+
+```js
+await supabase.rpc('listar_usuarios');
+await supabase.rpc('cambiar_suspension_usuario', { p_usuario_id: id, p_suspendido: true });
+await supabase.rpc('cambiar_rol_usuario', { p_usuario_id: id, p_rol: 'admin' });
+```
+
+### enviar_verificacion_dni y resolver_verificacion_dni
+
+La primera registra las fotos del DNI que subió el usuario; la segunda es la aprobación o el rechazo del admin.
+
+```js
+await supabase.rpc('enviar_verificacion_dni', { p_frente: rutaFrente, p_dorso: rutaDorso });
+await supabase.rpc('resolver_verificacion_dni', { p_usuario_id: id, p_aprobado: true });
+```
+
 ---
 
 ## Base de datos: tablas, triggers y funciones
 
 ### Tablas principales
 
-Guardan perfiles, vademécum, donaciones, solicitudes y mensajes del chat.
+Guardan perfiles, vademécum, donaciones, solicitudes, mensajes del chat, notificaciones y aportes en dinero.
 
 ```sql
 create table public.medicamentos (
@@ -901,7 +1014,7 @@ Aceleran búsquedas sobre columnas usadas en filtros.
 
 ```sql
 create index medicamentos_busqueda_idx
-    on public.medicamentos (principio_activo, concentracion, forma_farmaceutica);
+    on public.medicamentos (nombre_comercial, principio_activo, estado);
 ```
 
 ### Triggers
@@ -938,8 +1051,18 @@ $$;
 Limitan los cambios de `estado` según reglas de negocio.
 
 ```
-medicamentos: disponible → reservado → entregado
-solicitudes: pendiente_coordinacion → en_camino → completado
+medicamentos: pendiente_revision → disponible → reservado → entregado
+              pendiente_revision | disponible → rechazado
+              reservado → disponible (si se cancela la solicitud)
+
+solicitudes:  pendiente_coordinacion → en_camino → completado
+              pendiente_coordinacion | en_camino → cancelado
+
+dni_estado:   pendiente → aprobado | rechazado
+              rechazado → pendiente (al volver a subir las fotos)
+
+aportes:      iniciado → pendiente | aprobado | rechazado
+              aprobado → devuelto
 ```
 
 ---
@@ -1011,12 +1134,32 @@ await supabase.storage
     .upload(`${userId}/${uuid}.jpg`, archivo);
 ```
 
+### Bucket privado (dni-verificacion)
+
+Guarda el frente y el dorso del DNI; los ve su dueño y los admins.
+
+```js
+await supabase.storage
+    .from('dni-verificacion')
+    .upload(`${userId}/${uuid}.jpg`, archivo);
+```
+
 ### getPublicUrl
 
 Devuelven la URL pública de un archivo.
 
 ```js
 const { data } = supabase.storage.from('fotos-envases').getPublicUrl(ruta);
+```
+
+### createSignedUrl
+
+Devuelven una URL temporal para ver un archivo de un bucket privado.
+
+```js
+const { data } = await supabase.storage
+    .from('dni-verificacion')
+    .createSignedUrl(ruta, 300); // vence en 300 segundos
 ```
 
 ### remove
@@ -1042,9 +1185,9 @@ create policy "Dueño sube su foto" on storage.objects
 
 ---
 
-## Realtime (chat en vivo)
+## Realtime (chat y notificaciones en vivo)
 
-Avisan al navegador cuando cambia una fila, sin recargar.
+Avisan al navegador cuando cambia una fila, sin recargar. Hay dos canales: `solicitud:{id}:mensajes` para el chat y `usuario:{id}:notificaciones` para las notificaciones.
 
 ```js
 const canal = supabase
@@ -1070,6 +1213,17 @@ Habilitan la tabla en la publicación de cambios.
 
 ```sql
 alter publication supabase_realtime add table public.solicitud_mensajes;
+alter publication supabase_realtime add table public.notificaciones;
+```
+
+### Notificaciones generadas por triggers
+
+El cliente nunca inserta notificaciones: las crea la base cuando pasa algo, y Realtime se las entrega a su destinatario.
+
+```sql
+create trigger solicitudes_notificar_nueva
+    after insert on public.solicitudes
+    for each row execute function public.notificar_nueva_solicitud();
 ```
 
 ---
@@ -1111,6 +1265,51 @@ Validan el bearer token dentro de la función (`verify_jwt = false`).
 const token = req.headers.get('Authorization')?.replace('Bearer ', '');
 const { data: { user }, error } = await supabase.auth.getUser(token);
 if (error || !user) return responder({ error: 'No autorizado' }, 401);
+```
+
+### Secretos
+
+Se leen con `Deno.env.get`; en local salen de `supabase/functions/.env` y nunca llevan el prefijo `VITE_`.
+
+```js
+const token = Deno.env.get('MP_ACCESS_TOKEN') ?? '';
+```
+
+### Código compartido (_shared)
+
+Lo que usan varias funciones vive en `supabase/functions/_shared/` y se importa con ruta relativa.
+
+```js
+import { corsHeaders, responder } from '../_shared/mercadopago.js';
+```
+
+### Borrar un usuario: auth.admin
+
+Con `service_role`, `eliminar-cuenta` borra la cuenta de Auth después de comprobar que quien llama es admin.
+
+```js
+await supabase.auth.admin.deleteUser(usuarioId);
+```
+
+### Aportes con Mercado Pago
+
+`crear-aporte` arma el checkout, `verificar-aporte` confirma el pago cuando la persona vuelve y `webhook-mercadopago` recibe los avisos de Mercado Pago; ninguna confía en el estado que diga el navegador.
+
+```js
+const { data } = await supabase.functions.invoke('crear-aporte', {
+    body: { monto: 5000 },
+});
+
+window.location.assign(data.url_pago);
+```
+
+### Webhooks y firma HMAC
+
+A un webhook lo llama otro servidor, sin sesión de usuario: en vez de un bearer token se valida la firma `x-signature` con una clave secreta.
+
+```js
+const firmado = await firmaValida(req, dataId, Deno.env.get('MP_WEBHOOK_SECRET') ?? '');
+if (!firmado) return responder({ error: 'Firma no válida.' }, 401);
 ```
 
 ### Códigos HTTP
