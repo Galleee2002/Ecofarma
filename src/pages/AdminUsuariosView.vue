@@ -116,7 +116,7 @@ const acciones = {
         confirmar: 'Sí, suspender',
         variante: 'danger-soft',
         varianteConfirmar: 'danger',
-        texto: (nombre) => `${nombre} no va a poder donar, solicitar ni escribir en los chats durante 7 días. Le llega una notificación con el motivo que escribas.`,
+        texto: (nombre) => `${nombre} no va a poder donar, solicitar ni escribir en los chats durante 7 días. Le llega una notificación con el motivo que escribas. El intercambio de ese chat se cancela y el medicamento vuelve al catálogo.`,
         ejecutar: (usuario) => aceptarReporte(usuario, reporteElegido.value, motivoSuspension.value),
     },
     descartar_reporte: {

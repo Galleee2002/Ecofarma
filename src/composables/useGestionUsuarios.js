@@ -118,7 +118,7 @@ export default function useGestionUsuarios() {
     function aceptarReporte(usuario, reporte, motivo) {
         return ejecutar(() => resolverReporte(reporte.id, true, motivo), {
             titulo: 'Cuenta suspendida por 7 días',
-            detalle: `Le avisamos a ${usuario.name} el motivo de la suspensión. La cuenta se reactiva sola al terminar el plazo.`,
+            detalle: `Le avisamos a ${usuario.name} el motivo de la suspensión y cancelamos el intercambio de ese chat. La cuenta se reactiva sola al terminar el plazo.`,
         });
     }
 
