@@ -9,9 +9,9 @@ import {
 import { listarMedicamentosHabilitados } from '../services/vademecum.js';
 
 const ESTADOS_POR_FILTRO = {
-    en_revision: ['pendiente_revision'],
+    en_revision: ['pendiente_revision', 'pendiente_dni_tercero'],
     receta_pendiente: ['pendiente_receta'],
-    publicadas: ['disponible', 'pendiente_receta', 'reservado', 'entregado'],
+    publicadas: ['disponible', 'pendiente_receta', 'pendiente_dni_tercero', 'reservado', 'entregado'],
     rechazadas: ['rechazado'],
 };
 

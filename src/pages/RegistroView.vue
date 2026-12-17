@@ -1,16 +1,18 @@
 <script setup>
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronLeft, X } from '@lucide/vue';
+import { ChevronLeft } from '@lucide/vue';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
 import BaseCheckbox from '../components/ui/BaseCheckbox.vue';
 import BaseCombobox from '../components/ui/BaseCombobox.vue';
-import BaseFileDrop from '../components/ui/BaseFileDrop.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseSelect from '../components/ui/BaseSelect.vue';
+import CampoDni from '../components/dni/CampoDni.vue';
+import FotosDni from '../components/dni/FotosDni.vue';
 import useAuth from '../composables/useAuth.js';
+import useFotosDni from '../composables/useFotosDni.js';
 import useGeoref from '../composables/useGeoref.js';
 import { enviarVerificacionDni, necesitaFotosDni, validarFotosDni } from '../services/verificacionDni.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
@@ -36,11 +38,6 @@ const {
 const { paso, direccionPaso, nombreTransicion, avanzar, retroceder, reiniciarPasos } = usePasosRegistro();
 const { fotoFrente, fotoDorso, enviandoDni, elegirFrente, elegirDorso, quitarFrente, quitarDorso, reiniciarFotos } = useFotosDni();
 const passwordConfirmacion = ref('');
-
-const ladosDni = [
-    { id: 'registro-dni-frente', etiqueta: 'Frente del DNI', archivo: fotoFrente, elegir: elegirFrente, quitar: quitarFrente },
-    { id: 'registro-dni-dorso', etiqueta: 'Dorso del DNI', archivo: fotoDorso, elegir: elegirDorso, quitar: quitarDorso },
-];
 
 const dniRechazado = computed(() => {
     return perfil.value !== null && perfil.value.dni_estado === 'rechazado';
@@ -73,24 +70,6 @@ const textoBoton = computed(() => {
     }
     return 'Crear cuenta';
 });
-
-function mensajeNativo(evento) {
-    const campo = evento.target;
-    if (campo.id === 'registro-dni' && campo.validity.patternMismatch) {
-        campo.setCustomValidity('El DNI debe tener 7 u 8 números.');
-    }
-}
-
-function actualizarDni(valor) {
-    const limpio = String(valor).replace(/\D/g, '').slice(0, 8);
-    datos.value.dni = limpio;
-    nextTick(() => {
-        const input = document.getElementById('registro-dni');
-        if (input !== null && input.value !== limpio) {
-            input.value = limpio;
-        }
-    });
-}
 
 function sincronizarConfirmacion() {
     const input = document.getElementById('registro-password-confirmacion');
@@ -247,35 +226,6 @@ async function enviar() {
     await enviarDni();
 }
 
-function useFotosDni() {
-    const fotoFrente = ref(null);
-    const fotoDorso = ref(null);
-    const enviandoDni = ref(false);
-
-    function elegirFrente(archivos) {
-        fotoFrente.value = archivos[0] || null;
-    }
-
-    function elegirDorso(archivos) {
-        fotoDorso.value = archivos[0] || null;
-    }
-
-    function quitarFrente() {
-        fotoFrente.value = null;
-    }
-
-    function quitarDorso() {
-        fotoDorso.value = null;
-    }
-
-    function reiniciarFotos() {
-        fotoFrente.value = null;
-        fotoDorso.value = null;
-    }
-
-    return { fotoFrente, fotoDorso, enviandoDni, elegirFrente, elegirDorso, quitarFrente, quitarDorso, reiniciarFotos };
-}
-
 function usePasosRegistro() {
     const paso = ref(1);
     const direccionPaso = ref('adelante');
@@ -322,7 +272,7 @@ function usePasosRegistro() {
                         <p :key="paso" class="text-sm text-muted">Paso {{ paso }} de 4</p>
                     </Transition>
 
-                    <form class="flex flex-col gap-4" @submit.prevent="enviar" @invalid.capture="mensajeNativo">
+                    <form class="flex flex-col gap-4" @submit.prevent="enviar">
                         <div class="-mx-2 -my-1 px-2 py-1">
                         <Transition :name="nombreTransicion" mode="out-in">
                             <div :key="paso" class="flex flex-col gap-4 overflow-visible">
@@ -336,19 +286,7 @@ function usePasosRegistro() {
                                         autocomplete="name"
                                         required
                                     />
-                                    <BaseInput
-                                        id="registro-dni"
-                                        :model-value="datos.dni"
-                                        label="DNI"
-                                        type="text"
-                                        placeholder="12345678"
-                                        inputmode="numeric"
-                                        autocomplete="off"
-                                        maxlength="8"
-                                        pattern="[0-9]{7,8}"
-                                        required
-                                        @update:model-value="actualizarDni"
-                                    />
+                                    <CampoDni id="registro-dni" v-model="datos.dni" required />
                                     <BaseInput
                                         id="registro-telefono"
                                         v-model="datos.telefono"
@@ -471,33 +409,16 @@ function usePasosRegistro() {
                                         <li>Se tiene que ver el documento completo, sin recortes.</li>
                                         <li>Los datos y tu número de DNI tienen que poder leerse.</li>
                                     </ul>
-                                    <div v-for="lado in ladosDni" :key="lado.id" class="flex flex-col gap-3">
-                                        <BaseFileDrop
-                                            :id="lado.id"
-                                            :label="lado.etiqueta"
-                                            hint="JPG, PNG o WEBP, hasta 5 MB."
-                                            :multiple="false"
-                                            :disabled="enviandoDni"
-                                            @select="lado.elegir"
-                                        />
-                                        <div
-                                            v-if="lado.archivo.value !== null"
-                                            class="flex items-center gap-3 rounded-md border border-line bg-surface p-3"
-                                        >
-                                            <p class="min-w-0 flex-1 truncate font-sans text-sm text-foreground">
-                                                {{ lado.archivo.value.name }}
-                                            </p>
-                                            <button
-                                                type="button"
-                                                class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition duration-150 ease-out hover:bg-muted/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
-                                                :aria-label="`Quitar ${lado.etiqueta.toLowerCase()}`"
-                                                :disabled="enviandoDni"
-                                                @click="lado.quitar"
-                                            >
-                                                <X class="size-5" aria-hidden="true" />
-                                            </button>
-                                        </div>
-                                    </div>
+                                    <FotosDni
+                                        prefijo-id="registro-dni"
+                                        :frente="fotoFrente"
+                                        :dorso="fotoDorso"
+                                        :disabled="enviandoDni"
+                                        @elegir-frente="elegirFrente"
+                                        @elegir-dorso="elegirDorso"
+                                        @quitar-frente="quitarFrente"
+                                        @quitar-dorso="quitarDorso"
+                                    />
                                 </template>
                             </div>
                         </Transition>

@@ -3,6 +3,7 @@ import { leerMensajeDeError } from '../lib/erroresFuncion.js';
 import { mensajeDeErrorRpc } from '../lib/erroresRpc.js';
 import { borrarArchivos, obtenerRutaDeUrl, obtenerUrlArchivo, obtenerUrlFirmada, subirArchivo } from './storage.js';
 import { supabase } from './supabase.js';
+import { borrarFotosDni, subirFotosDni, validarFotosDni, validarNumeroDni } from './verificacionDni.js';
 
 const TAMANIO_MAXIMO_RECETA = 5 * 1024 * 1024;
 const TIPOS_DE_RECETA = ['image/jpeg', 'image/png', 'image/webp'];
@@ -15,12 +16,14 @@ const MENSAJE_ERROR_VALIDAR_RECETA = 'No pudimos guardar la revisión de la rece
 const MENSAJE_RECETA_DESACTUALIZADA = 'Esta receta ya no espera revisión: la revisaron o el solicitante canceló. Recargá la página.';
 
 /**
- * Valida los datos de una solicitud y, si hace falta, la receta.
+ * Valida los datos de una solicitud y, si hace falta, la receta y el DNI del destinatario.
  * @param {object} datos
- * @param {File | null} archivoReceta
+ * @param {{ receta: File | null, dniFrente: File | null, dniDorso: File | null }} archivos
  * @returns {string} Mensaje de error, o `""` si es válida.
  */
-export function validarSolicitud(datos, archivoReceta) {
+export function validarSolicitud(datos, archivos) {
+    const archivoReceta = archivos.receta;
+
     if (datos.aceptoDdjj !== true) {
         return 'Tenés que aceptar la Declaración Jurada para solicitar el medicamento.';
     }
@@ -29,8 +32,19 @@ export function validarSolicitud(datos, archivoReceta) {
         return 'Indicá el motivo de la solicitud.';
     }
 
-    if (datos.esParaTercero === true && datos.nombreDestinatario.trim() === '') {
-        return 'Indicá el nombre de la persona para quien pedís el medicamento.';
+    if (datos.esParaTercero === true) {
+        if (datos.nombreDestinatario.trim() === '') {
+            return 'Indicá el nombre de la persona para quien pedís el medicamento.';
+        }
+        if (validarNumeroDni(datos.dniDestinatario) !== '') {
+            return 'El DNI del destinatario debe tener 7 u 8 números.';
+        }
+        const errorFotos = validarFotosDni(archivos.dniFrente, archivos.dniDorso);
+        if (errorFotos !== '') {
+            return errorFotos;
+        }
+    } else if (archivos.dniFrente !== null || archivos.dniDorso !== null) {
+        return 'Las fotos del DNI solo se suben si pedís el medicamento para otra persona.';
     }
 
     if (datos.requiereReceta === true && archivoReceta === null) {
@@ -78,18 +92,22 @@ export async function listarMisSolicitudes(userId) {
 }
 
 /**
- * Sube la receta (si hace falta) y crea la solicitud mediante la función `crear-solicitud`.
+ * Sube la receta y las fotos del DNI del destinatario (si hacen falta) y crea la solicitud mediante la función
+ * `crear-solicitud`. Si algo falla, borra lo que subió.
  * @param {string} userId
  * @param {object} datos
- * @param {File | null} archivoReceta
+ * @param {{ receta: File | null, dniFrente: File | null, dniDorso: File | null }} archivos
  * @returns {Promise<{ ok: boolean, respuesta?: object, error?: string }>}
  */
-export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
-    const errorValidacion = validarSolicitud(datos, archivoReceta);
+export async function crearSolicitudEnServidor(userId, datos, archivos) {
+    const errorValidacion = validarSolicitud(datos, archivos);
     if (errorValidacion !== '') {
         return { ok: false, error: errorValidacion };
     }
 
+    const archivoReceta = archivos.receta;
+    const esParaTercero = datos.esParaTercero === true;
+    let rutasDni = [];
     let rutaReceta = '';
     let urlReceta = '';
 
@@ -108,29 +126,54 @@ export async function crearSolicitudEnServidor(userId, datos, archivoReceta) {
         urlReceta = obtenerUrlArchivo(rutaReceta, BUCKET_RECETAS);
     }
 
+    if (esParaTercero) {
+        const subida = await subirFotosDni(userId, archivos.dniFrente, archivos.dniDorso, 'terceros');
+        if (!subida.ok) {
+            await borrarArchivos([rutaReceta], BUCKET_RECETAS);
+            return {
+                ok: false,
+                error: 'No pudimos subir las fotos del DNI del destinatario. Intentá de nuevo en unos minutos.',
+            };
+        }
+        rutasDni = subida.rutas;
+    }
+
     const { data: respuesta, error: errorFuncion } = await supabase.functions.invoke('crear-solicitud', {
         body: {
             medicamento_id: datos.medicamentoId,
             acepto_ddjj_receptor: true,
-            es_para_tercero: datos.esParaTercero === true,
-            nombre_destinatario_final: datos.esParaTercero === true ? datos.nombreDestinatario.trim() : '',
+            es_para_tercero: esParaTercero,
+            nombre_destinatario_final: esParaTercero ? datos.nombreDestinatario.trim() : '',
+            dni_destinatario: esParaTercero ? datos.dniDestinatario.trim() : '',
+            dni_destinatario_frente_path: rutasDni[0] ?? '',
+            dni_destinatario_dorso_path: rutasDni[1] ?? '',
             motivo: datos.motivo.trim(),
             receta_medica_url: urlReceta,
         },
     });
 
-    if (errorFuncion) {
-        const mensaje = await leerMensajeDeError(errorFuncion, MENSAJE_ERROR_CREAR);
+    if (errorFuncion || !respuesta || !respuesta.id) {
+        const mensaje = errorFuncion ? await leerMensajeDeError(errorFuncion, MENSAJE_ERROR_CREAR) : MENSAJE_ERROR_CREAR;
         await borrarArchivos([rutaReceta], BUCKET_RECETAS);
+        await borrarFotosDni(rutasDni);
         return { ok: false, error: mensaje };
     }
 
-    if (!respuesta || !respuesta.id) {
-        await borrarArchivos([rutaReceta], BUCKET_RECETAS);
-        return { ok: false, error: MENSAJE_ERROR_CREAR };
-    }
-
     return { ok: true, respuesta };
+}
+
+/**
+ * Trae el DNI del destinatario de una solicitud para un tercero y las rutas de sus fotos (RPC `obtener_dni_tercero`,
+ * solo administradores).
+ * @param {string} solicitudId
+ * @returns {Promise<{ data: { dni: string, frente_path: string, dorso_path: string } | null, error: object | null }>}
+ */
+export async function obtenerDniTercero(solicitudId) {
+    const { data, error } = await supabase.rpc('obtener_dni_tercero', { p_solicitud_id: solicitudId });
+    if (error) {
+        return { data: null, error };
+    }
+    return { data: data?.[0] ?? null, error: null };
 }
 
 /**

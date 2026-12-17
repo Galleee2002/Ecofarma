@@ -1,9 +1,19 @@
 import { ref } from 'vue';
-import { aprobarRecetaEnServidor, obtenerUrlReceta, rechazarRecetaEnServidor } from '../services/solicitudes.js';
+import {
+    aprobarRecetaEnServidor,
+    obtenerDniTercero,
+    obtenerUrlReceta,
+    rechazarRecetaEnServidor,
+} from '../services/solicitudes.js';
+import { obtenerUrlsDni } from '../services/verificacionDni.js';
 
+// Revisión de una solicitud en `pendiente_receta`: la receta, el DNI del destinatario si es para un tercero, o ambos.
 export default function useValidacionReceta() {
     const urlReceta = ref('');
     const cargandoReceta = ref(false);
+    const dniTercero = ref('');
+    const urlsDniTercero = ref({ frente: '', dorso: '' });
+    const cargandoDniTercero = ref(false);
     const aprobando = ref(false);
     const errorAprobar = ref('');
     const rechazando = ref(false);
@@ -13,6 +23,23 @@ export default function useValidacionReceta() {
         cargandoReceta.value = true;
         urlReceta.value = await obtenerUrlReceta(urlGuardada);
         cargandoReceta.value = false;
+    }
+
+    async function cargarDniTercero(solicitudId) {
+        cargandoDniTercero.value = true;
+        dniTercero.value = '';
+        urlsDniTercero.value = { frente: '', dorso: '' };
+
+        const { data, error } = await obtenerDniTercero(solicitudId);
+
+        if (error) {
+            console.error(error);
+        } else if (data !== null && data.frente_path && data.dorso_path) {
+            dniTercero.value = data.dni ?? '';
+            urlsDniTercero.value = await obtenerUrlsDni(data.frente_path, data.dorso_path);
+        }
+
+        cargandoDniTercero.value = false;
     }
 
     async function aprobarReceta(solicitudId) {
@@ -54,11 +81,15 @@ export default function useValidacionReceta() {
     return {
         urlReceta,
         cargandoReceta,
+        dniTercero,
+        urlsDniTercero,
+        cargandoDniTercero,
         aprobando,
         errorAprobar,
         rechazando,
         errorRechazar,
         cargarReceta,
+        cargarDniTercero,
         aprobarReceta,
         rechazarReceta,
     };

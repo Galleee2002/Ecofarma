@@ -63,7 +63,7 @@ Deno.serve(async function (req) {
 
   const { data: perfil, error: errorPerfil } = await supabase
     .from('profiles')
-    .select('is_validado, dni_estado')
+    .select('is_validado, dni_estado, dni')
     .eq('id', usuario.id)
     .single();
 
@@ -106,6 +106,26 @@ Deno.serve(async function (req) {
   const nombreDestinatario = limpiarTexto(datos.nombre_destinatario_final);
   if (esParaTercero && nombreDestinatario === '') {
     return responder({ error: 'Indicá el nombre de la persona para quien pedís el medicamento.' }, 400);
+  }
+
+  // Las fotos del DNI del destinatario están en el bucket 'dni-verificacion', en la carpeta del solicitante.
+  const dniDestinatario = limpiarTexto(datos.dni_destinatario);
+  const dniFrente = limpiarTexto(datos.dni_destinatario_frente_path);
+  const dniDorso = limpiarTexto(datos.dni_destinatario_dorso_path);
+  const prefijoDni = usuario.id + '/';
+
+  if (esParaTercero) {
+    if (!/^[0-9]{7,8}$/.test(dniDestinatario)) {
+      return responder({ error: 'El DNI del destinatario debe tener 7 u 8 números.' }, 400);
+    }
+    if (dniDestinatario === perfil.dni) {
+      return responder({ error: 'El DNI del destinatario no puede ser el tuyo. Si el medicamento es para vos, destildá la opción de otra persona.' }, 400);
+    }
+    if (!dniFrente.startsWith(prefijoDni) || !dniDorso.startsWith(prefijoDni) || dniFrente === dniDorso) {
+      return responder({ error: 'Subí las fotos del frente y del dorso del DNI del destinatario.' }, 400);
+    }
+  } else if (dniDestinatario !== '' || dniFrente !== '' || dniDorso !== '') {
+    return responder({ error: 'El DNI del destinatario solo se carga si pedís el medicamento para otra persona.' }, 400);
   }
 
   const { data: medicamento, error: errorMedicamento } = await supabase
@@ -176,11 +196,14 @@ Deno.serve(async function (req) {
       nombre_destinatario_final: esParaTercero ? nombreDestinatario : null,
       motivo: motivo,
       receta_medica_url: recetaUrl === '' ? null : recetaUrl,
+      dni_destinatario: esParaTercero ? dniDestinatario : null,
+      dni_destinatario_frente_path: esParaTercero ? dniFrente : null,
+      dni_destinatario_dorso_path: esParaTercero ? dniDorso : null,
       codigo_confirmacion: codigoConfirmacion,
       acepto_ddjj_receptor: true,
       fecha_aceptacion_ddjj: fechaAceptacionDdjj,
-      // Con receta, un administrador la valida antes de habilitar el chat y el código de retiro.
-      estado: requiereReceta ? 'pendiente_receta' : 'pendiente_coordinacion',
+      // Con receta o para un tercero, un administrador la revisa antes de habilitar el chat y el código de retiro.
+      estado: requiereReceta || esParaTercero ? 'pendiente_receta' : 'pendiente_coordinacion',
     })
     .select('id')
     .single();

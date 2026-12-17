@@ -108,7 +108,7 @@ export function validarNuevaContrasena(password, confirmacion) {
 export async function consultarPerfil(userId) {
     return supabase
         .from('profiles')
-        .select('id, name, dni, telefono, provincia, direccion, localidad, rol, is_validado, dni_estado, dni_frente_path')
+        .select('id, name, dni, telefono, provincia, direccion, localidad, rol, is_validado, suspendida_hasta, dni_estado, dni_frente_path')
         .eq('id', userId)
         .single();
 }

@@ -9,6 +9,7 @@ import {
     PackageCheck,
     PackageX,
     ShieldAlert,
+    ShieldBan,
     ShieldCheck,
     ShieldX,
     Sparkles,
@@ -30,6 +31,8 @@ export const titulosNotificacion = {
     verificacion_rechazada: 'Verificación rechazada',
     receta_aprobada: 'Receta aprobada',
     receta_rechazada: 'Receta rechazada',
+    cuenta_suspendida: 'Cuenta suspendida',
+    cuenta_reactivada: 'Cuenta reactivada',
 };
 
 export const subtitulosNotificacion = {
@@ -47,6 +50,8 @@ export const subtitulosNotificacion = {
     verificacion_rechazada: 'Tenés que volver a enviar tu DNI',
     receta_aprobada: '¡Ya podés coordinar la entrega!',
     receta_rechazada: 'Tu solicitud se canceló',
+    cuenta_suspendida: 'Revisá el motivo',
+    cuenta_reactivada: 'Ya podés volver a usar Ecofarma',
 };
 
 export const iconosNotificacion = {
@@ -64,6 +69,8 @@ export const iconosNotificacion = {
     verificacion_rechazada: ShieldX,
     receta_aprobada: FileCheck,
     receta_rechazada: FileX,
+    cuenta_suspendida: ShieldBan,
+    cuenta_reactivada: UserRoundCheck,
 };
 
 // Destino de los avisos que no abren el chat de una solicitud.
@@ -76,10 +83,18 @@ export const rutasNotificacion = {
     verificacion_aprobada: 'perfil',
     verificacion_rechazada: 'registro',
     receta_rechazada: 'perfil-solicitudes',
+    cuenta_suspendida: 'perfil',
+    cuenta_reactivada: 'perfil',
 };
 
 // La pantalla donde ocurren ya confirma la acción: un toast encima sería redundante.
 export const tiposSinToast = ['perfil_actualizado', 'verificacion_pendiente', 'bienvenida'];
 
-// Cambian dni_estado: hay que recargar el perfil para que el guard del router vea el estado nuevo.
-export const tiposQueCambianPerfil = ['verificacion_aprobada', 'verificacion_rechazada'];
+// Cambian dni_estado o is_validado: hay que recargar el perfil para que el guard del router y las
+// pantallas que bloquean a las cuentas suspendidas (chat, donar, solicitar) vean el estado nuevo.
+export const tiposQueCambianPerfil = [
+    'verificacion_aprobada',
+    'verificacion_rechazada',
+    'cuenta_suspendida',
+    'cuenta_reactivada',
+];

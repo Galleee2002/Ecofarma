@@ -8,6 +8,7 @@ const TIPOS_DE_FOTO_DNI = ['image/jpeg', 'image/png', 'image/webp'];
 const BUCKET_DNI = 'dni-verificacion';
 const MENSAJE_ERROR_ENVIAR = 'No pudimos enviar las fotos del DNI. Intentá de nuevo en unos minutos.';
 const MENSAJE_ERROR_RESOLVER = 'No pudimos actualizar la verificación del DNI. Intentá de nuevo en unos minutos.';
+export const MENSAJE_DNI_INVALIDO = 'El DNI debe tener 7 u 8 números.';
 
 /**
  * Indica si la cuenta tiene que subir (o volver a subir) las fotos del DNI.
@@ -31,6 +32,18 @@ export function necesitaFotosDni(perfil) {
  */
 export function dniEnRevision(usuario) {
     return usuario.dni_estado === 'pendiente' && Boolean(usuario.dni_frente_path) && Boolean(usuario.dni_dorso_path);
+}
+
+/**
+ * Valida el número de DNI (7 u 8 dígitos).
+ * @param {string} dni
+ * @returns {string} Mensaje de error, o `""` si es válido.
+ */
+export function validarNumeroDni(dni) {
+    if (typeof dni !== 'string' || !/^[0-9]{7,8}$/.test(dni.trim())) {
+        return MENSAJE_DNI_INVALIDO;
+    }
+    return '';
 }
 
 /**
@@ -70,20 +83,11 @@ export async function enviarVerificacionDni(userId, frente, dorso) {
         return { ok: false, error: errorValidacion };
     }
 
-    const rutaFrente = `${userId}/${crypto.randomUUID()}.${obtenerExtension(frente)}`;
-    const rutaDorso = `${userId}/${crypto.randomUUID()}.${obtenerExtension(dorso)}`;
-
-    const { error: errorFrente } = await subirArchivo(rutaFrente, frente, BUCKET_DNI);
-    if (errorFrente) {
-        console.error(errorFrente);
+    const subida = await subirFotosDni(userId, frente, dorso);
+    if (!subida.ok) {
         return { ok: false, error: MENSAJE_ERROR_ENVIAR };
     }
-    const { error: errorDorso } = await subirArchivo(rutaDorso, dorso, BUCKET_DNI);
-    if (errorDorso) {
-        console.error(errorDorso);
-        await borrarArchivos([rutaFrente], BUCKET_DNI);
-        return { ok: false, error: MENSAJE_ERROR_ENVIAR };
-    }
+    const [rutaFrente, rutaDorso] = subida.rutas;
 
     const { data: anteriores, error } = await supabase.rpc('enviar_verificacion_dni', {
         p_frente: rutaFrente,
@@ -97,6 +101,42 @@ export async function enviarVerificacionDni(userId, frente, dorso) {
 
     await borrarArchivos(Array.isArray(anteriores) ? anteriores.filter((ruta) => ruta !== null) : [], BUCKET_DNI);
     return { ok: true };
+}
+
+/**
+ * Sube las fotos del frente y del dorso del DNI a la carpeta del usuario. Si falla la segunda, borra la primera.
+ * @param {string} userId
+ * @param {File} frente
+ * @param {File} dorso
+ * @param {string} [subcarpeta] Carpeta dentro de la del usuario, por ejemplo `terceros`.
+ * @returns {Promise<{ ok: boolean, rutas: string[] }>} `rutas` es `[frente, dorso]`, vacío si falló.
+ */
+export async function subirFotosDni(userId, frente, dorso, subcarpeta = '') {
+    const carpeta = subcarpeta === '' ? userId : `${userId}/${subcarpeta}`;
+    const rutaFrente = `${carpeta}/${crypto.randomUUID()}.${obtenerExtension(frente)}`;
+    const rutaDorso = `${carpeta}/${crypto.randomUUID()}.${obtenerExtension(dorso)}`;
+
+    const { error: errorFrente } = await subirArchivo(rutaFrente, frente, BUCKET_DNI);
+    if (errorFrente) {
+        console.error(errorFrente);
+        return { ok: false, rutas: [] };
+    }
+    const { error: errorDorso } = await subirArchivo(rutaDorso, dorso, BUCKET_DNI);
+    if (errorDorso) {
+        console.error(errorDorso);
+        await borrarArchivos([rutaFrente], BUCKET_DNI);
+        return { ok: false, rutas: [] };
+    }
+    return { ok: true, rutas: [rutaFrente, rutaDorso] };
+}
+
+/**
+ * Borra fotos del DNI del bucket privado.
+ * @param {string[]} rutas
+ * @returns {Promise<void>}
+ */
+export async function borrarFotosDni(rutas) {
+    await borrarArchivos(rutas, BUCKET_DNI);
 }
 
 /**

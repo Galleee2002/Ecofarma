@@ -225,14 +225,19 @@ export async function eliminarDonacionEnServidor(medicamentoId) {
     return { ok: true };
 }
 
-// Las consultas de moderación traen en `solicitudes` solo la que espera la validación de la receta, si hay una.
+// Las consultas de moderación traen en `solicitudes` solo la que espera la revisión del administrador, si hay una.
+// Si es para un tercero, la donación figura como `pendiente_dni_tercero` (filtro "En revisión"), aunque también tenga receta.
 function agregarRecetaPendiente(donacion) {
     const { solicitudes, ...datos } = donacion;
     const solicitudReceta = solicitudes[0] ?? null;
+    let estadoVisible = datos.estado;
+    if (solicitudReceta !== null) {
+        estadoVisible = solicitudReceta.es_para_tercero ? 'pendiente_dni_tercero' : 'pendiente_receta';
+    }
     return {
         ...datos,
         solicitud_receta: solicitudReceta,
-        estado_visible: solicitudReceta === null ? datos.estado : 'pendiente_receta',
+        estado_visible: estadoVisible,
     };
 }
 
@@ -243,7 +248,7 @@ function agregarRecetaPendiente(donacion) {
 export async function listarDonacionesParaModerar() {
     const { data, error } = await supabase
         .from('medicamentos')
-        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, estado, created_at, solicitudes(id)')
+        .select('id, nombre_comercial, principio_activo, concentracion, forma_farmaceutica, cantidad_disponible, fecha_vencimiento, estado, created_at, solicitudes(id, es_para_tercero)')
         .eq('solicitudes.estado', 'pendiente_receta')
         .order('created_at', { ascending: false });
 

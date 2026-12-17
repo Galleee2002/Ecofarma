@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { listarReportesUsuario, resolverReporte } from '../services/reportes.js';
 import { cambiarRol, cambiarSuspension, eliminarCuenta, listarUsuarios } from '../services/usuarios.js';
 import { dniEnRevision, resolverVerificacionDni } from '../services/verificacionDni.js';
 
@@ -23,6 +24,7 @@ export default function useGestionUsuarios() {
                 filtro.value === 'todos' ||
                 (filtro.value === 'administradores' && usuario.rol === 'admin') ||
                 (filtro.value === 'suspendidos' && !usuario.is_validado) ||
+                (filtro.value === 'reportados' && usuario.reportes_pendientes > 0) ||
                 (filtro.value === 'dni_pendiente' && dniEnRevision(usuario));
             return coincideBusqueda && coincideFiltro;
         });
@@ -104,6 +106,29 @@ export default function useGestionUsuarios() {
         });
     }
 
+    async function cargarReportes(usuario) {
+        const { data, error: errorConsulta } = await listarReportesUsuario(usuario.id);
+        if (errorConsulta) {
+            console.error(errorConsulta);
+            return { reportes: [], error: 'No pudimos cargar los reportes de esta cuenta.' };
+        }
+        return { reportes: data, error: '' };
+    }
+
+    function aceptarReporte(usuario, reporte, motivo) {
+        return ejecutar(() => resolverReporte(reporte.id, true, motivo), {
+            titulo: 'Cuenta suspendida por 7 días',
+            detalle: `Le avisamos a ${usuario.name} el motivo de la suspensión. La cuenta se reactiva sola al terminar el plazo.`,
+        });
+    }
+
+    function descartarReporte(usuario, reporte) {
+        return ejecutar(() => resolverReporte(reporte.id, false, ''), {
+            titulo: 'Reporte descartado',
+            detalle: `La cuenta de ${usuario.name} sigue igual.`,
+        });
+    }
+
     function aprobarDni(usuario) {
         return ejecutar(() => resolverVerificacionDni(usuario.id, true), {
             titulo: 'DNI aprobado',
@@ -136,5 +161,8 @@ export default function useGestionUsuarios() {
         eliminar,
         aprobarDni,
         rechazarDni,
+        cargarReportes,
+        aceptarReporte,
+        descartarReporte,
     };
 }

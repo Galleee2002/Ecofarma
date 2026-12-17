@@ -63,11 +63,11 @@ export default function useSolicitudes() {
         cargado.value = true;
     }
 
-    async function crearSolicitud(userId, datos, archivoReceta) {
+    async function crearSolicitud(userId, datos, archivos) {
         errorCrear.value = '';
         mensajeCrear.value = '';
 
-        const errorValidacion = validarSolicitud(datos, archivoReceta);
+        const errorValidacion = validarSolicitud(datos, archivos);
         if (errorValidacion !== '') {
             errorCrear.value = errorValidacion;
             return false;
@@ -75,7 +75,7 @@ export default function useSolicitudes() {
 
         creando.value = true;
 
-        const resultado = await crearSolicitudEnServidor(userId, datos, archivoReceta);
+        const resultado = await crearSolicitudEnServidor(userId, datos, archivos);
 
         if (!resultado.ok) {
             errorCrear.value = resultado.error;

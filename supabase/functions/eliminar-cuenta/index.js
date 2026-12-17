@@ -139,7 +139,11 @@ Deno.serve(async function (req) {
 
   await borrarArchivosHuerfanos(supabase, 'fotos-envases', rutas.fotos ?? []);
   await borrarArchivosHuerfanos(supabase, 'recetas-medicas', rutas.recetas ?? []);
-  await borrarArchivosHuerfanos(supabase, 'dni-verificacion', [rutas.dni?.frente, rutas.dni?.dorso]);
+  await borrarArchivosHuerfanos(supabase, 'dni-verificacion', [
+    rutas.dni?.frente,
+    rutas.dni?.dorso,
+    ...(rutas.dni_terceros ?? []),
+  ]);
 
   return responder({ ok: true }, 200);
 });

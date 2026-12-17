@@ -8,10 +8,14 @@ import BaseCheckbox from '../components/ui/BaseCheckbox.vue';
 import BaseFileDrop from '../components/ui/BaseFileDrop.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseTextarea from '../components/ui/BaseTextarea.vue';
+import CampoDni from '../components/dni/CampoDni.vue';
+import FotosDni from '../components/dni/FotosDni.vue';
 import useAuth from '../composables/useAuth.js';
+import useFotosDni from '../composables/useFotosDni.js';
 import useMedicamentos from '../composables/useMedicamentos.js';
 import useSolicitudes from '../composables/useSolicitudes.js';
 import { CLAVE_MODAL_EXITO } from '../constants/symbols.js';
+import { validarNumeroDni } from '../services/verificacionDni.js';
 import BaseH1 from '../components/ui/BaseH1.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 
@@ -25,10 +29,12 @@ const { sesion, perfil, errorPerfil } = useAuth();
 const { medicamento, cargando, error, cargarMedicamentoPorId } = useMedicamentos();
 const { creando, errorCrear, crearSolicitud } = useSolicitudes();
 const { mostrar: mostrarModalExito } = inject(CLAVE_MODAL_EXITO);
+const { fotoFrente, fotoDorso, elegirFrente, elegirDorso, quitarFrente, quitarDorso, reiniciarFotos } = useFotosDni();
 
 const aceptoDdjj = ref(false);
 const esParaTercero = ref(false);
 const nombreDestinatario = ref('');
+const dniDestinatario = ref('');
 const motivo = ref('');
 const archivoReceta = ref(null);
 
@@ -54,8 +60,13 @@ const puedeSolicitar = computed(() => {
     if (motivo.value.trim() === '') {
         return false;
     }
-    if (esParaTercero.value && nombreDestinatario.value.trim() === '') {
-        return false;
+    if (esParaTercero.value) {
+        if (nombreDestinatario.value.trim() === '' || validarNumeroDni(dniDestinatario.value) !== '') {
+            return false;
+        }
+        if (fotoFrente.value === null || fotoDorso.value === null) {
+            return false;
+        }
     }
     if (requiereReceta.value && archivoReceta.value === null) {
         return false;
@@ -71,13 +82,26 @@ function quitarReceta() {
     archivoReceta.value = null;
 }
 
+function limpiarDatosTercero() {
+    nombreDestinatario.value = '';
+    dniDestinatario.value = '';
+    reiniciarFotos();
+}
+
 function reiniciarFormulario() {
     aceptoDdjj.value = false;
     esParaTercero.value = false;
-    nombreDestinatario.value = '';
+    limpiarDatosTercero();
     motivo.value = '';
     archivoReceta.value = null;
 }
+
+// Si destilda "para otra persona", no quedan datos ni fotos del tercero que se envíen por error.
+watch(esParaTercero, (activo) => {
+    if (!activo) {
+        limpiarDatosTercero();
+    }
+});
 
 function reintentar() {
     cargarMedicamentoPorId(route.params.id);
@@ -109,18 +133,24 @@ async function enviar() {
             aceptoDdjj: aceptoDdjj.value,
             esParaTercero: esParaTercero.value,
             nombreDestinatario: nombreDestinatario.value,
+            dniDestinatario: dniDestinatario.value,
             motivo: motivo.value,
             requiereReceta: requiereReceta.value,
         },
-        archivoReceta.value,
+        {
+            receta: archivoReceta.value,
+            dniFrente: esParaTercero.value ? fotoFrente.value : null,
+            dniDorso: esParaTercero.value ? fotoDorso.value : null,
+        },
     );
 
     if (creada) {
+        const requiereRevision = requiereReceta.value || esParaTercero.value;
         reiniciarFormulario();
         mostrarModalExito(
             'Solicitud enviada',
-            requiereReceta.value
-                ? 'Un administrador va a revisar tu receta. Te avisamos cuando puedas coordinar la entrega.'
+            requiereRevision
+                ? 'Un administrador va a revisar tu solicitud. Te avisamos cuando puedas coordinar la entrega.'
                 : 'El código de retiro lo vas a ver en Mis solicitudes, dentro de tu perfil.',
         );
     }
@@ -194,15 +224,38 @@ async function enviar() {
                             :disabled="creando"
                         />
                         <Transition name="solicitud-campo">
-                            <BaseInput
-                                v-if="esParaTercero"
-                                id="solicitud-destinatario"
-                                v-model="nombreDestinatario"
-                                label="Nombre del destinatario"
-                                type="text"
-                                placeholder="Juan Pérez"
-                                :disabled="creando"
-                            />
+                            <div v-if="esParaTercero" class="flex flex-col gap-4">
+                                <BaseInput
+                                    id="solicitud-destinatario"
+                                    v-model="nombreDestinatario"
+                                    label="Nombre del destinatario"
+                                    type="text"
+                                    placeholder="Juan Pérez"
+                                    required
+                                    :disabled="creando"
+                                />
+                                <CampoDni
+                                    id="solicitud-dni-destinatario"
+                                    v-model="dniDestinatario"
+                                    label="DNI del destinatario"
+                                    required
+                                    :disabled="creando"
+                                />
+                                <p class="text-pretty text-sm text-muted">
+                                    Subí una foto del frente y otra del dorso del DNI del destinatario. Un administrador
+                                    va a comprobar que coincidan con el nombre y el número antes de habilitar la entrega.
+                                </p>
+                                <FotosDni
+                                    prefijo-id="solicitud-dni-destinatario"
+                                    :frente="fotoFrente"
+                                    :dorso="fotoDorso"
+                                    :disabled="creando"
+                                    @elegir-frente="elegirFrente"
+                                    @elegir-dorso="elegirDorso"
+                                    @quitar-frente="quitarFrente"
+                                    @quitar-dorso="quitarDorso"
+                                />
+                            </div>
                         </Transition>
                         <div class="flex flex-col gap-3">
                             <BaseFileDrop

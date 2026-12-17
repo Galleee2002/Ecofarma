@@ -139,11 +139,11 @@ onMounted(recargarSolicitudes);
                                 v-if="solicitud.motivo_rechazo"
                                 class="mt-3"
                                 variant="warning"
-                                :message="`Rechazamos la receta. Motivo: ${solicitud.motivo_rechazo}`"
+                                :message="`Rechazamos la solicitud. Motivo: ${solicitud.motivo_rechazo}`"
                             />
                             <div v-if="solicitud.estado === 'pendiente_receta'" class="mt-3 flex flex-col items-start gap-3">
                                 <p class="text-pretty text-sm text-muted">
-                                    Un administrador está revisando tu receta. Cuando la apruebe vas a ver acá el código de
+                                    Un administrador está revisando tu solicitud. Cuando la apruebe vas a ver acá el código de
                                     retiro y el chat.
                                 </p>
                                 <BaseButton variant="danger-soft" size="sm" @click="pedirCancelacion(solicitud)">

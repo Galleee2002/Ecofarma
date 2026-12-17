@@ -1,11 +1,14 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
-import { ChevronLeft, LoaderCircle, Send } from '@lucide/vue';
+import { ChevronLeft, LoaderCircle, Send, TriangleAlert } from '@lucide/vue';
 import { useRoute } from 'vue-router';
 import useAuth from '../composables/useAuth.js';
 import useMensajes from '../composables/useMensajes.js';
 import useNotificaciones from '../composables/useNotificaciones.js';
+import useReportes from '../composables/useReportes.js';
 import useSolicitudes from '../composables/useSolicitudes.js';
+import useToast from '../composables/useToast.js';
+import { LARGO_MAXIMO_MOTIVO_REPORTE } from '../services/reportes.js';
 import BaseAlert from '../components/ui/BaseAlert.vue';
 import BaseButton from '../components/ui/BaseButton.vue';
 import BaseCard from '../components/ui/BaseCard.vue';
@@ -13,6 +16,7 @@ import BaseDatePicker from '../components/ui/BaseDatePicker.vue';
 import BaseInput from '../components/ui/BaseInput.vue';
 import BaseModal from '../components/ui/BaseModal.vue';
 import BaseH1 from '../components/ui/BaseH1.vue';
+import BaseTextarea from '../components/ui/BaseTextarea.vue';
 import LoadingContext from '../components/ui/LoadingContext.vue';
 
 const route = useRoute();
@@ -22,11 +26,21 @@ const { confirmando, errorConfirmar, mensajeConfirmar, cancelando, errorCancelar
     useSolicitudes();
 const { marcarDeSolicitud } = useNotificaciones();
 
-const { cuentaSuspendida, puedeEscribir, esDonante, tituloChat, esPropio, formatearFecha } = useChatEstado(
+const { cuentaSuspendida, avisoSuspension, puedeEscribir, esDonante, tituloChat, esPropio, formatearFecha } = useChatEstado(
     sesion,
     perfil,
     solicitud,
 );
+const {
+    reportando,
+    errorReporte,
+    reportados,
+    mensajeAReportar,
+    motivoReporte,
+    modalReporteAbierto,
+    abrirReporte,
+    alReportar,
+} = useReporteMensaje();
 const { hilo } = useChatScroll(mensajes, cargando);
 const { texto, alEnviar } = useChatFormulario(route, sesion, enviarMensaje);
 const { dia, hora, lugar, errorEncuentro, fechaMinima, alProponer } = usePropuestaEncuentro(route, sesion, enviarMensaje);
@@ -41,6 +55,17 @@ const { codigo, codigoValido, confirmarCancelacion, alConfirmar, alCancelar } = 
 function useChatEstado(sesion, perfil, solicitud) {
     const cuentaSuspendida = computed(() => {
         return perfil.value !== null && perfil.value.is_validado === false;
+    });
+
+    const avisoSuspension = computed(() => {
+        if (!cuentaSuspendida.value || !perfil.value.suspendida_hasta) {
+            return 'Tu cuenta está suspendida y no podés enviar mensajes.';
+        }
+        const hasta = new Date(perfil.value.suspendida_hasta).toLocaleString('es-AR', {
+            dateStyle: 'short',
+            timeStyle: 'short',
+        });
+        return `Tu cuenta está suspendida hasta el ${hasta} y no podés enviar mensajes.`;
     });
 
     const puedeEscribir = computed(() => {
@@ -74,6 +99,7 @@ function useChatEstado(sesion, perfil, solicitud) {
 
     return {
         cuentaSuspendida,
+        avisoSuspension,
         puedeEscribir,
         esDonante,
         tituloChat,
@@ -220,6 +246,41 @@ function useChatAcciones(route, sesion, cargarChat, confirmarEntrega, cancelarSo
     };
 }
 
+function useReporteMensaje() {
+    const toast = useToast();
+    const { reportando, errorReporte, reportados, reportar } = useReportes();
+    // Se conserva al cerrar para que la cita no desaparezca durante la animación del modal.
+    const mensajeAReportar = ref(null);
+    const motivoReporte = ref('');
+    const modalReporteAbierto = ref(false);
+
+    function abrirReporte(mensaje) {
+        mensajeAReportar.value = mensaje;
+        motivoReporte.value = '';
+        errorReporte.value = '';
+        modalReporteAbierto.value = true;
+    }
+
+    async function alReportar() {
+        const ok = await reportar(mensajeAReportar.value.id, motivoReporte.value);
+        if (ok) {
+            modalReporteAbierto.value = false;
+            toast.success('Un administrador lo va a revisar.', { title: 'Recibimos tu reporte' });
+        }
+    }
+
+    return {
+        reportando,
+        errorReporte,
+        reportados,
+        mensajeAReportar,
+        motivoReporte,
+        modalReporteAbierto,
+        abrirReporte,
+        alReportar,
+    };
+}
+
 onMounted(() => {
     cargarChat(route.params.solicitudId, sesion.value.user.id);
     // Abrir el chat cuenta como haber visto sus avisos.
@@ -247,12 +308,12 @@ onMounted(() => {
                 <BaseAlert
                     v-if="cuentaSuspendida"
                     variant="warning"
-                    message="Tu cuenta está suspendida y no podés enviar mensajes."
+                    :message="avisoSuspension"
                 />
                 <BaseAlert
                     v-else-if="solicitud.estado === 'pendiente_receta'"
                     variant="info"
-                    message="Un administrador está revisando la receta. El chat se habilita cuando la apruebe."
+                    message="Un administrador está revisando la solicitud. El chat se habilita cuando la apruebe."
                 />
                 <BaseAlert
                     v-else-if="!puedeEscribir"
@@ -319,7 +380,20 @@ onMounted(() => {
                                 :class="esPropio(mensaje) ? 'self-end bg-primary-soft' : 'self-start border border-line bg-surface'"
                             >
                                 <p class="text-pretty text-sm text-foreground">{{ mensaje.mensaje }}</p>
-                                <p class="text-sm text-muted">{{ formatearFecha(mensaje.created_at) }}</p>
+                                <p v-if="esPropio(mensaje)" class="text-sm text-muted">{{ formatearFecha(mensaje.created_at) }}</p>
+                                <div v-else class="-my-2 -mr-2 flex items-center justify-between gap-2">
+                                    <p class="text-sm text-muted">{{ formatearFecha(mensaje.created_at) }}</p>
+                                    <button
+                                        type="button"
+                                        class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md bg-transparent text-muted transition duration-150 ease-out hover:bg-danger/10 hover:text-danger focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                                        :aria-label="reportados.has(mensaje.id) ? 'Mensaje reportado' : 'Reportar mensaje'"
+                                        :title="reportados.has(mensaje.id) ? 'Ya reportaste este mensaje' : 'Reportar mensaje'"
+                                        :disabled="reportados.has(mensaje.id)"
+                                        @click="abrirReporte(mensaje)"
+                                    >
+                                        <TriangleAlert class="size-4" aria-hidden="true" />
+                                    </button>
+                                </div>
                             </li>
                         </TransitionGroup>
                     </div>
@@ -412,6 +486,52 @@ onMounted(() => {
                         </BaseButton>
                         <BaseButton variant="danger" :loading="cancelando" @click="alCancelar">
                             Sí, cancelar
+                        </BaseButton>
+                    </template>
+                </BaseModal>
+
+                <BaseModal
+                    v-model:open="modalReporteAbierto"
+                    variant="danger"
+                    size="sm"
+                    title="Reportar mensaje"
+                    description="Contanos qué pasó. Un administrador revisa el reporte y, si corresponde, suspende la cuenta."
+                    :locked="reportando"
+                    :close-on-backdrop="!reportando"
+                    :close-on-esc="!reportando"
+                >
+                    <form id="form-reporte" class="flex flex-col gap-3" @submit.prevent="alReportar">
+                        <blockquote
+                            v-if="mensajeAReportar !== null"
+                            class="text-pretty wrap-break-word rounded-md border-l-4 border-line bg-background px-3 py-2 text-sm text-foreground"
+                        >
+                            {{ mensajeAReportar.mensaje }}
+                        </blockquote>
+                        <BaseTextarea
+                            id="motivo-reporte"
+                            v-model="motivoReporte"
+                            label="Motivo del reporte"
+                            placeholder="Por ejemplo: insultos, pedidos de dinero, datos personales..."
+                            :rows="3"
+                            :maxlength="LARGO_MAXIMO_MOTIVO_REPORTE"
+                            show-counter
+                            required
+                            :disabled="reportando"
+                        />
+                        <BaseAlert v-if="errorReporte !== ''" variant="error" :message="errorReporte" />
+                    </form>
+                    <template #footer>
+                        <BaseButton variant="outline" :disabled="reportando" @click="modalReporteAbierto = false">
+                            Cancelar
+                        </BaseButton>
+                        <BaseButton
+                            type="submit"
+                            form="form-reporte"
+                            variant="danger"
+                            :loading="reportando"
+                            :disabled="motivoReporte.trim() === ''"
+                        >
+                            Enviar reporte
                         </BaseButton>
                     </template>
                 </BaseModal>
